@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const userInitials = document.getElementById('userInitials');
     const userName = document.getElementById('userName');
     const ticketsContainer = document.getElementById('ticketsContainer');
+    const notificationBell = document.getElementById('notificationBell');
     const notificationBadge = document.getElementById('notificationBadge');
     const notificationsDropdown = document.getElementById('notificationsDropdown');
     const notificationsList = document.getElementById('notificationsList');
@@ -194,9 +195,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 15. Cargar notificaciones al iniciar
     cargarContadorNotificaciones();
 
-    // 16. Toggle del dropdown de notificaciones al hacer clic en el badge
-    if (notificationBadge && notificationsDropdown) {
-        notificationBadge.addEventListener('click', (e) => {
+    // 16. Toggle del dropdown de notificaciones al hacer clic en la campana
+    if (notificationBell && notificationsDropdown) {
+        notificationBell.addEventListener('click', (e) => {
             e.stopPropagation();
             notificationsDropdown.classList.toggle('show');
             userDropdown.classList.remove('show');
@@ -319,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 23. Cerrar dropdown de notificaciones al hacer clic fuera
     document.addEventListener('click', (e) => {
-        if (notificationsDropdown && !notificationsDropdown.contains(e.target) && !notificationBadge.contains(e.target)) {
+        if (notificationsDropdown && !notificationsDropdown.contains(e.target) && (!notificationBell || !notificationBell.contains(e.target))) {
             notificationsDropdown.classList.remove('show');
         }
     });

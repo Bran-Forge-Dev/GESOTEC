@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const logoutBtn = document.getElementById('logoutBtn');
     const userInitials = document.getElementById('userInitials');
     const userName = document.getElementById('userName');
+    const notificationBell = document.getElementById('notificationBell');
     const notificationBadge = document.getElementById('notificationBadge');
     const notificationsDropdown = document.getElementById('notificationsDropdown');
     const notificationsList = document.getElementById('notificationsList');
@@ -61,9 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 7. Toggle del dropdown de notificaciones al hacer clic en el badge
-    if (notificationBadge && notificationsDropdown) {
-        notificationBadge.addEventListener('click', (e) => {
+    // 7. Toggle del dropdown de notificaciones al hacer clic en la campana
+    if (notificationBell && notificationsDropdown) {
+        notificationBell.addEventListener('click', (e) => {
             e.stopPropagation();
             e.preventDefault();
             notificationsDropdown.classList.toggle('show');
@@ -83,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
             userDropdown.classList.remove('show');
             userAvatarBtn.classList.remove('active');
         }
-        if (notificationsDropdown && !notificationsDropdown.contains(e.target) && !notificationBadge.contains(e.target)) {
+        if (notificationsDropdown && !notificationsDropdown.contains(e.target) && (!notificationBell || !notificationBell.contains(e.target))) {
             notificationsDropdown.classList.remove('show');
         }
     });
