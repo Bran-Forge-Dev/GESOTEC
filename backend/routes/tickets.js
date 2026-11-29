@@ -239,15 +239,6 @@ router.put('/:id', async (req, res) => {
                 console.log('Datos del técnico:', tecnico, 'Error:', tecnicoError);
 
                 if (!tecnicoError && tecnico) {
-                    // Enviar email al técnico
-                    const emailResult = await enviarEmailTicketAsignado(
-                        tecnico.email,
-                        `${tecnico.nombre} ${tecnico.apellido || ''}`,
-                        updatedTicket
-                    );
-
-                    console.log('Resultado de envío de email:', emailResult);
-
                     // Crear notificación en la base de datos
                     const { error: notifError } = await supabase
                         .from('notificaciones')
@@ -284,6 +275,15 @@ router.put('/:id', async (req, res) => {
                     } else {
                         console.log('Notificación creada exitosamente para usuario:', existingTicket.usuario_id);
                     }
+
+                    // Enviar email al técnico en segundo plano (no bloquea la respuesta)
+                    enviarEmailTicketAsignado(
+                        tecnico.email,
+                        `${tecnico.nombre} ${tecnico.apellido || ''}`,
+                        updatedTicket
+                    )
+                        .then(r => console.log('Resultado de envío de email:', r))
+                        .catch(e => console.error('Error al enviar email al técnico:', e));
                 } else {
                     console.error('Error al obtener datos del técnico:', tecnicoError);
                 }
@@ -309,15 +309,6 @@ router.put('/:id', async (req, res) => {
                 console.log('Datos del usuario:', usuario, 'Error:', usuarioError);
 
                 if (!usuarioError && usuario) {
-                    // Enviar email al usuario
-                    const emailResult = await enviarEmailTicketActualizado(
-                        usuario.email,
-                        `${usuario.nombre} ${usuario.apellido || ''}`,
-                        updatedTicket
-                    );
-
-                    console.log('Resultado de envío de email de actualización:', emailResult);
-
                     // Crear notificación en la base de datos
                     const { error: notifError } = await supabase
                         .from('notificaciones')
@@ -335,6 +326,15 @@ router.put('/:id', async (req, res) => {
                     } else {
                         console.log('Notificación creada exitosamente para usuario:', existingTicket.usuario_id);
                     }
+
+                    // Enviar email al usuario en segundo plano (no bloquea la respuesta)
+                    enviarEmailTicketActualizado(
+                        usuario.email,
+                        `${usuario.nombre} ${usuario.apellido || ''}`,
+                        updatedTicket
+                    )
+                        .then(r => console.log('Resultado de envío de email de actualización:', r))
+                        .catch(e => console.error('Error al enviar email de actualización:', e));
                 } else {
                     console.error('Error al obtener datos del usuario:', usuarioError);
                 }
