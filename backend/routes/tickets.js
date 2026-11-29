@@ -265,6 +265,25 @@ router.put('/:id', async (req, res) => {
                     } else {
                         console.log('Notificación creada exitosamente para técnico:', tecnico_id);
                     }
+
+                    // Notificar al usuario que abrió el ticket qué técnico lo atenderá
+                    const nombreTecnico = `${tecnico.nombre} ${tecnico.apellido || ''}`.trim();
+                    const { error: notifUsuarioError } = await supabase
+                        .from('notificaciones')
+                        .insert({
+                            usuario_id: existingTicket.usuario_id,
+                            tipo: 'ticket_asignado',
+                            titulo: `Técnico asignado a tu Ticket #${updatedTicket.id}`,
+                            mensaje: `Tu ticket "${updatedTicket.asunto}" fue asignado al técnico ${nombreTecnico}`,
+                            ticket_id: updatedTicket.id,
+                            leida: false
+                        });
+
+                    if (notifUsuarioError) {
+                        console.error('Error al crear notificación para usuario:', notifUsuarioError);
+                    } else {
+                        console.log('Notificación creada exitosamente para usuario:', existingTicket.usuario_id);
+                    }
                 } else {
                     console.error('Error al obtener datos del técnico:', tecnicoError);
                 }
