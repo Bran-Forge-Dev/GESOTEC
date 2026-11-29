@@ -11,6 +11,7 @@ const notificacionRoutes = require('./routes/notificaciones');
 const metricasRoutes = require('./routes/metricas');
 const baseConocimientoRoutes = require('./routes/baseConocimiento');
 const aiSearchRoutes = require('./routes/aiSearch');
+const supabase = require('./config/supabase');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -37,8 +38,15 @@ app.use('/api/metricas', metricasRoutes);
 app.use('/api/base-conocimiento', baseConocimientoRoutes);
 app.use('/api/ai-search', aiSearchRoutes);
 
-// Ruta de health check
-app.get('/api/health', (req, res) => {
+// Ruta de health check (consulta la DB para mantener Supabase activa)
+app.get('/api/health', async (req, res) => {
+    const { error } = await supabase
+        .from('usuarios')
+        .select('id', { count: 'exact', head: true });
+
+    if (error) {
+        return res.status(503).json({ status: 'error', message: 'Base de datos no disponible' });
+    }
     res.json({ status: 'ok', message: 'GESOTEC Backend funcionando' });
 });
 
