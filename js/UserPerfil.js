@@ -40,6 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const notificationBell = document.getElementById('notificationBell');
     const notificationBadge = document.getElementById('notificationBadge');
     const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const notificationModal = document.getElementById('notificationModal');
+    const modalBody = document.getElementById('modalBody');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    let notificacionesActuales = [];
     const notificationsList = document.getElementById('notificationsList');
     const markAllReadBtn = document.getElementById('markAllReadBtn');
 
@@ -227,6 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 18. Mostrar notificaciones en el dropdown
     function mostrarNotificaciones(notificaciones) {
         if (!notificationsList) return;
+        notificacionesActuales = notificaciones;
 
         if (notificaciones.length === 0) {
             notificationsList.innerHTML = `
@@ -253,12 +258,65 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `).join('');
 
-        // Agregar event listeners para marcar como leída
+        // Agregar event listeners para abrir el detalle en modal
         document.querySelectorAll('.notification-item').forEach(item => {
             item.addEventListener('click', () => {
                 const notifId = item.dataset.id;
-                marcarComoLeida(notifId);
+                const notif = notificacionesActuales.find(n => n.id == notifId);
+                abrirModalNotificacion(notif);
             });
+        });
+    }
+
+    // 19. Abrir modal con detalle del ticket de la notificación
+    async function abrirModalNotificacion(notif) {
+        if (!notif || !notificationModal || !modalBody) return;
+
+        marcarComoLeida(notif.id);
+        notificationsDropdown.classList.remove('show');
+        modalBody.innerHTML = '<p style="text-align:center; padding:20px;">Cargando detalles...</p>';
+        notificationModal.classList.add('show');
+
+        if (!notif.ticket_id) {
+            modalBody.innerHTML = `
+                <div class="modal-detail-row"><span class="modal-label">Título</span><span>${notif.titulo}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Mensaje</span><span>${notif.mensaje}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Fecha</span><span>${formatearFecha(notif.fecha_creacion)}</span></div>
+            `;
+            return;
+        }
+
+        try {
+            const response = await fetch(`https://gesotec.onrender.com/api/tickets/${notif.ticket_id}`);
+            const ticket = await response.json();
+            if (!response.ok) throw new Error(ticket.error);
+
+            modalBody.innerHTML = `
+                <div class="modal-detail-row"><span class="modal-label">Ticket</span><span>#${ticket.id}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Motivo</span><span>${ticket.asunto}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Descripción</span><span>${ticket.descripcion || '-'}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Abierto por</span><span>${ticket.usuario_nombre}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Técnico</span><span>${ticket.tecnico_nombre || 'Sin asignar'}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Estado</span><span>${ticket.estado}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Prioridad</span><span>${ticket.prioridad}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Abierto</span><span>${formatearFecha(ticket.fecha_creacion)}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Actualizado</span><span>${formatearFecha(ticket.fecha_actualizacion)}</span></div>
+            `;
+        } catch (error) {
+            modalBody.innerHTML = '<p style="text-align:center; padding:20px;">No se pudo cargar el detalle del ticket.</p>';
+        }
+    }
+
+    // 20. Formatear fecha completa
+    function formatearFecha(fecha) {
+        return new Date(fecha).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    // 21. Cerrar modal
+    if (modalCloseBtn && notificationModal) {
+        modalCloseBtn.addEventListener('click', () => notificationModal.classList.remove('show'));
+        notificationModal.addEventListener('click', (e) => {
+            if (e.target === notificationModal) notificationModal.classList.remove('show');
         });
     }
 
