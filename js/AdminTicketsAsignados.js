@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const API_URL = 'https://gesotec.onrender.com/api';
+    const API_URL = '/api';
     const tableBody = document.getElementById('tableBody');
     const btnFiltrar = document.getElementById('btnFiltrar');
     const modal = document.getElementById('ticketModal');

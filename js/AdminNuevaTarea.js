@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const API_URL = 'https://gesotec.onrender.com/api';
+    const API_URL = '/api';
     const form = document.getElementById('formNuevaTarea');
     const dropzone = document.getElementById('dropzone');
     const selectTecnico = document.getElementById('selectTecnico');

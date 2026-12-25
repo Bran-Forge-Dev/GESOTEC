@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const API_URL = 'https://gesotec.onrender.com/api';
+    const API_URL = '/api';
     const tableBody = document.getElementById('tableBody');
     const btnFiltrar = document.getElementById('btnFiltrar');
     const filterEstado = document.getElementById('filterEstado');
@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Cargar contador de notificaciones
     async function cargarContadorNotificaciones() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/notificaciones/usuario/${usuario.id}/contador`);
+            const response = await fetch(`/api/notificaciones/usuario/${usuario.id}/contador`);
             const data = await response.json();
 
             if (response.ok && data.contador > 0) {
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Cargar notificaciones desde la API
     async function cargarNotificaciones() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/notificaciones/usuario/${usuario.id}/no-leidas`);
+            const response = await fetch(`/api/notificaciones/usuario/${usuario.id}/no-leidas`);
             const data = await response.json();
 
             if (response.ok) {
@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Marcar notificación como leída
     async function marcarComoLeida(notifId) {
         try {
-            await fetch(`https://gesotec.onrender.com/api/notificaciones/${notifId}/marcar-leida`, {
+            await fetch(`/api/notificaciones/${notifId}/marcar-leida`, {
                 method: 'PUT'
             });
             
@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (markAllReadBtn) {
         markAllReadBtn.addEventListener('click', async () => {
             try {
-                await fetch(`https://gesotec.onrender.com/api/notificaciones/usuario/${usuario.id}/marcar-todas-leidas`, {
+                await fetch(`/api/notificaciones/usuario/${usuario.id}/marcar-todas-leidas`, {
                     method: 'PUT'
                 });
                 

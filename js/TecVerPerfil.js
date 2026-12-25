@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Cargar estadísticas del técnico (tickets resueltos y calificación promedio)
     async function cargarEstadisticasTecnico() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/metricas/tecnico/${usuario.id}/estadisticas`);
+            const response = await fetch(`/api/metricas/tecnico/${usuario.id}/estadisticas`);
             const data = await response.json();
 
             if (response.ok) {
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4.5. Cargar actividades recientes del técnico
     async function cargarActividadesRecientes() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/tickets/tecnico/${usuario.id}/actividades-recientes`);
+            const response = await fetch(`/api/tickets/tecnico/${usuario.id}/actividades-recientes`);
             const tickets = await response.json();
 
             if (response.ok) {
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Cargar contador de notificaciones
     async function cargarContadorNotificaciones() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/notificaciones/usuario/${usuario.id}/contador`);
+            const response = await fetch(`/api/notificaciones/usuario/${usuario.id}/contador`);
             const data = await response.json();
 
             if (response.ok && data.contador > 0) {
@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Cargar notificaciones desde la API
     async function cargarNotificaciones() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/notificaciones/usuario/${usuario.id}/no-leidas`);
+            const response = await fetch(`/api/notificaciones/usuario/${usuario.id}/no-leidas`);
             const data = await response.json();
 
             if (response.ok) {
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Marcar notificación como leída
     async function marcarComoLeida(notifId) {
         try {
-            await fetch(`https://gesotec.onrender.com/api/notificaciones/${notifId}/marcar-leida`, {
+            await fetch(`/api/notificaciones/${notifId}/marcar-leida`, {
                 method: 'PUT'
             });
             
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (markAllReadBtn) {
         markAllReadBtn.addEventListener('click', async () => {
             try {
-                await fetch(`https://gesotec.onrender.com/api/notificaciones/usuario/${usuario.id}/marcar-todas-leidas`, {
+                await fetch(`/api/notificaciones/usuario/${usuario.id}/marcar-todas-leidas`, {
                     method: 'PUT'
                 });
                 

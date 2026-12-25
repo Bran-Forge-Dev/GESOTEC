@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     // Configuración de la API
-    const API_URL = 'https://gesotec.onrender.com/api';
+    const API_URL = '/api';
 
     // Referencias al DOM
     const forgotForm = document.getElementById('forgotForm');

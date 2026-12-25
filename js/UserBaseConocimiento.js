@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Cargar problemas frecuentes desde la base de datos
     async function cargarProblemasFrecuentes() {
         try {
-            const response = await fetch('https://gesotec.onrender.com/api/base-conocimiento');
+            const response = await fetch('/api/base-conocimiento');
             const problemas = await response.json();
 
             if (response.ok) {
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/base-conocimiento/buscar/${terminoBusqueda}`);
+            const response = await fetch(`/api/base-conocimiento/buscar/${terminoBusqueda}`);
             const resultados = await response.json();
 
             if (response.ok) {
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 9. Función para mostrar detalle del problema en modal
     window.mostrarDetalleProblema = async function(id) {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/base-conocimiento/${id}`);
+            const response = await fetch(`/api/base-conocimiento/${id}`);
             const problema = await response.json();
 
             if (!response.ok) {

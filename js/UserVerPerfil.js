@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Cargar estadísticas de tickets del usuario
     async function cargarEstadisticasTickets() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/tickets/usuario/${usuario.id}/estadisticas`);
+            const response = await fetch(`/api/tickets/usuario/${usuario.id}/estadisticas`);
             const data = await response.json();
 
             if (response.ok) {
@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4.5. Cargar solicitudes recientes del usuario
     async function cargarSolicitudesRecientes() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/tickets/usuario/${usuario.id}`);
+            const response = await fetch(`/api/tickets/usuario/${usuario.id}`);
             const tickets = await response.json();
 
             if (response.ok) {

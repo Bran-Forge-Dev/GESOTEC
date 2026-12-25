@@ -14,7 +14,7 @@ const transporter = nodemailer.createTransport({
 });
 
 const EMAIL_FROM = process.env.EMAIL_FROM || '"GESOTEC - Soporte Técnico" <noreply@branforgedev.com>';
-const APP_URL = process.env.APP_URL || 'https://gesotec.onrender.com';
+const APP_URL = process.env.APP_URL || 'https://gesotec.branforgedev.com';
 
 /**
  * Enviar email de notificación de ticket asignado

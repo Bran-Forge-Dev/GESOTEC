@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. Cargar tickets del usuario desde el backend
     async function cargarTickets() {
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/tickets/usuario/${usuario.id}`);
+            const response = await fetch(`/api/tickets/usuario/${usuario.id}`);
             const tickets = await response.json();
 
             if (response.ok) {
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function mostrarDetallesTicket(ticketId) {
         try {
             currentTicketId = ticketId;
-            const response = await fetch(`https://gesotec.onrender.com/api/tickets/${ticketId}`);
+            const response = await fetch(`/api/tickets/${ticketId}`);
             const ticket = await response.json();
 
             if (response.ok) {
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch(`https://gesotec.onrender.com/api/tickets/${currentTicketId}`, {
+            const response = await fetch(`/api/tickets/${currentTicketId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json'

@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
         mostrarCargandoSugerencias();
 
         try {
-            const response = await fetch('https://gesotec.onrender.com/api/ai-search/buscar', {
+            const response = await fetch('/api/ai-search/buscar', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            const response = await fetch('https://gesotec.onrender.com/api/tickets', {
+            const response = await fetch('/api/tickets', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

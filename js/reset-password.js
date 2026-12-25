@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     // Configuración de la API
-    const API_URL = 'https://gesotec.onrender.com/api';
+    const API_URL = '/api';
 
     // Obtener token de la URL
     const params = new URLSearchParams(window.location.search);

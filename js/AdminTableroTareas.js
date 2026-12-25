@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const API_URL = 'https://gesotec.onrender.com/api';
+    const API_URL = '/api';
     const columns = document.querySelectorAll('.task-list');
     const modal = document.getElementById('tareaModal');
     const closeModal = document.getElementById('closeModal');
