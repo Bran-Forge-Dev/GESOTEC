@@ -1,7 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const supabase = require('../config/supabase');
+const { enviarEmailRecuperacion } = require('../services/emailService');
 
 // Registro de usuario
 router.post('/register', async (req, res) => {
@@ -122,6 +124,123 @@ router.post('/login', async (req, res) => {
 
     } catch (error) {
         console.error('Error en login:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+// Solicitar recuperación de contraseña
+router.post('/forgot-password', async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({ error: 'Email requerido' });
+        }
+
+        // Buscar usuario
+        const { data: user } = await supabase
+            .from('usuarios')
+            .select('id, nombre, apellido, email, activo')
+            .eq('email', email)
+            .single();
+
+        // Responder igual exista o no, para no filtrar emails registrados
+        if (!user || !user.activo) {
+            return res.json({ message: 'Si el correo está registrado, recibirás un enlace de recuperación' });
+        }
+
+        // Invalidar tokens anteriores del usuario
+        await supabase
+            .from('password_reset_tokens')
+            .update({ usado: true })
+            .eq('usuario_id', user.id)
+            .eq('usado', false);
+
+        // Generar token seguro (se guarda el hash, no el token plano)
+        const token = crypto.randomBytes(32).toString('hex');
+        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        const expiraEn = new Date(Date.now() + 60 * 60 * 1000).toISOString(); // 1 hora
+
+        const { error: tokenError } = await supabase
+            .from('password_reset_tokens')
+            .insert({
+                usuario_id: user.id,
+                token_hash: tokenHash,
+                expira_en: expiraEn
+            });
+
+        if (tokenError) {
+            console.error('Error al guardar token:', tokenError);
+            return res.status(500).json({ error: 'Error al procesar la solicitud' });
+        }
+
+        // Enviar email en segundo plano (no bloquea la respuesta)
+        enviarEmailRecuperacion(user.email, `${user.nombre} ${user.apellido || ''}`, token)
+            .then(r => console.log('Resultado email recuperación:', r))
+            .catch(e => console.error('Error email recuperación:', e));
+
+        res.json({ message: 'Si el correo está registrado, recibirás un enlace de recuperación' });
+
+    } catch (error) {
+        console.error('Error en forgot-password:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+// Restablecer contraseña con token
+router.post('/reset-password', async (req, res) => {
+    try {
+        const { token, password } = req.body;
+
+        if (!token || !password) {
+            return res.status(400).json({ error: 'Token y contraseña requeridos' });
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres' });
+        }
+
+        // Buscar token por su hash
+        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+        const { data: resetToken, error: tokenError } = await supabase
+            .from('password_reset_tokens')
+            .select('id, usuario_id, expira_en, usado')
+            .eq('token_hash', tokenHash)
+            .eq('usado', false)
+            .single();
+
+        if (tokenError || !resetToken) {
+            return res.status(400).json({ error: 'El enlace es inválido o ya fue utilizado' });
+        }
+
+        if (new Date(resetToken.expira_en) < new Date()) {
+            return res.status(400).json({ error: 'El enlace ha expirado. Solicita uno nuevo' });
+        }
+
+        // Actualizar contraseña
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        const { error: updateError } = await supabase
+            .from('usuarios')
+            .update({ password_hash: passwordHash })
+            .eq('id', resetToken.usuario_id);
+
+        if (updateError) {
+            console.error('Error al actualizar contraseña:', updateError);
+            return res.status(500).json({ error: 'Error al actualizar la contraseña' });
+        }
+
+        // Marcar token como usado
+        await supabase
+            .from('password_reset_tokens')
+            .update({ usado: true })
+            .eq('id', resetToken.id);
+
+        res.json({ message: 'Contraseña actualizada exitosamente' });
+
+    } catch (error) {
+        console.error('Error en reset-password:', error);
         res.status(500).json({ error: 'Error interno del servidor' });
     }
 });

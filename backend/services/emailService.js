@@ -1,15 +1,20 @@
 const nodemailer = require('nodemailer');
 require('dotenv').config();
 
-// Configuración del transporter de Nodemailer para Mailtrap
+// Configuración del transporter de Nodemailer
+// Soporta variables genéricas EMAIL_* (Brevo, Resend, Gmail, etc.)
+// con fallback a MAILTRAP_* para compatibilidad
 const transporter = nodemailer.createTransport({
-    host: process.env.MAILTRAP_HOST || 'live.smtp.mailtrap.io',
-    port: process.env.MAILTRAP_PORT || 587,
+    host: process.env.EMAIL_HOST || process.env.MAILTRAP_HOST || 'live.smtp.mailtrap.io',
+    port: parseInt(process.env.EMAIL_PORT || process.env.MAILTRAP_PORT || '587'),
     auth: {
-        user: process.env.MAILTRAP_USER || 'api',
-        pass: process.env.MAILTRAP_PASS || ''
+        user: process.env.EMAIL_USER || process.env.MAILTRAP_USER || 'api',
+        pass: process.env.EMAIL_PASS || process.env.MAILTRAP_PASS || ''
     }
 });
+
+const EMAIL_FROM = process.env.EMAIL_FROM || '"GESOTEC - Soporte Técnico" <noreply@branforgedev.com>';
+const APP_URL = process.env.APP_URL || 'https://gesotec.onrender.com';
 
 /**
  * Enviar email de notificación de ticket asignado
@@ -20,7 +25,7 @@ const transporter = nodemailer.createTransport({
 async function enviarEmailTicketAsignado(toEmail, toName, ticket) {
     try {
         const mailOptions = {
-            from: '"GESOTEC - Soporte Técnico" <noreply@gesotec.com>',
+            from: EMAIL_FROM,
             to: toEmail,
             subject: `Nuevo Ticket Asignado #${ticket.id} - ${ticket.asunto}`,
             html: `
@@ -44,7 +49,7 @@ async function enviarEmailTicketAsignado(toEmail, toName, ticket) {
                         <p style="margin: 15px 0 10px 0;">Por favor, revisa el ticket y actualiza su estado según corresponda.</p>
                         
                         <div style="text-align: center; margin: 20px 0;">
-                            <a href="https://gesotec.onrender.com/html/TecMisTickets.html" 
+                            <a href="${APP_URL}/html/TecMisTickets.html" 
                                style="background: #1976d2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
                                 Ver Ticket en GESOTEC
                             </a>
@@ -76,7 +81,7 @@ async function enviarEmailTicketAsignado(toEmail, toName, ticket) {
 async function enviarEmailTicketActualizado(toEmail, toName, ticket) {
     try {
         const mailOptions = {
-            from: '"GESOTEC - Soporte Técnico" <noreply@gesotec.com>',
+            from: EMAIL_FROM,
             to: toEmail,
             subject: `Actualización de Ticket #${ticket.id} - ${ticket.asunto}`,
             html: `
@@ -94,7 +99,7 @@ async function enviarEmailTicketActualizado(toEmail, toName, ticket) {
                         </div>
                         
                         <div style="text-align: center; margin: 20px 0;">
-                            <a href="https://gesotec.onrender.com/html/UserHistorialTickets.html" 
+                            <a href="${APP_URL}/html/UserHistorialTickets.html" 
                                style="background: #ff9800; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
                                 Ver Ticket en GESOTEC
                             </a>
@@ -113,7 +118,62 @@ async function enviarEmailTicketActualizado(toEmail, toName, ticket) {
     }
 }
 
+/**
+ * Enviar email de recuperación de contraseña
+ * @param {string} toEmail - Email del destinatario
+ * @param {string} toName - Nombre del destinatario
+ * @param {string} resetToken - Token de recuperación (sin hashear)
+ */
+async function enviarEmailRecuperacion(toEmail, toName, resetToken) {
+    try {
+        const resetUrl = `${APP_URL}/html/ResetPassword.html?token=${resetToken}`;
+
+        const mailOptions = {
+            from: EMAIL_FROM,
+            to: toEmail,
+            subject: 'Recuperación de Contraseña - GESOTEC',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                    <div style="background: linear-gradient(135deg, #1976d2, #1565c0); color: white; padding: 20px; border-radius: 8px 8px 0 0;">
+                        <h2 style="margin: 0;">🔐 Recuperación de Contraseña</h2>
+                    </div>
+                    <div style="background: #f5f5f5; padding: 20px; border-radius: 0 0 8px 8px;">
+                        <p style="margin: 0 0 10px 0;">Hola <strong>${toName}</strong>,</p>
+                        <p style="margin: 0 0 10px 0;">Recibimos una solicitud para restablecer la contraseña de tu cuenta en GESOTEC.</p>
+
+                        <div style="text-align: center; margin: 25px 0;">
+                            <a href="${resetUrl}"
+                               style="background: #1976d2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
+                                Restablecer Contraseña
+                            </a>
+                        </div>
+
+                        <p style="margin: 15px 0 10px 0; font-size: 13px; color: #666;">
+                            Este enlace expira en <strong>1 hora</strong> y solo puede usarse una vez.
+                        </p>
+                        <p style="margin: 0 0 10px 0; font-size: 13px; color: #666;">
+                            Si no solicitaste este cambio, puedes ignorar este correo. Tu contraseña actual seguirá siendo válida.
+                        </p>
+
+                        <p style="margin: 20px 0 0 0; font-size: 12px; color: #999;">
+                            Este es un mensaje automático de GESOTEC. Por favor no respondas a este email.
+                        </p>
+                    </div>
+                </div>
+            `
+        };
+
+        const info = await transporter.sendMail(mailOptions);
+        console.log('Email de recuperación enviado:', info.messageId);
+        return { success: true, messageId: info.messageId };
+    } catch (error) {
+        console.error('Error al enviar email de recuperación:', error);
+        return { success: false, error: error.message };
+    }
+}
+
 module.exports = {
     enviarEmailTicketAsignado,
-    enviarEmailTicketActualizado
+    enviarEmailTicketActualizado,
+    enviarEmailRecuperacion
 };
