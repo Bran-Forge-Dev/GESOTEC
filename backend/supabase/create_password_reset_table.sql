@@ -11,3 +11,7 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
 -- Crear índices
 CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_usuario ON password_reset_tokens(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_hash ON password_reset_tokens(token_hash);
+
+-- Habilitar RLS: el backend usa service_role (ignora RLS),
+-- la tabla no debe ser accesible con la llave anon
+ALTER TABLE password_reset_tokens ENABLE ROW LEVEL SECURITY;
