@@ -22,3 +22,11 @@
 - Endpoints: `POST /api/auth/forgot-password` and `POST /api/auth/reset-password`.
 - Tokens stored hashed (SHA-256) in `password_reset_tokens`, 1h expiry, single-use.
 - Pages: `html/RecuperarPassword.html` (request) and `html/ResetPassword.html` (via `?token=`).
+
+## Pendientes
+
+- Responsive: auditar dashboards en móvil (<600px) — media queries para tarjetas,
+  tablas con scroll horizontal, menús que colapsen. Prioridad media.
+- Seguridad API: los endpoints no tienen autenticación (cualquiera puede llamar
+  /api/users, /api/tickets, etc.) — evaluar middleware con JWT o sesión.
+- `/api/auth/register` permite self-registro con rol 'admin' — restringir.
