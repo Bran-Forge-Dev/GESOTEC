@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const confirmar = confirm("¿Estás seguro de que deseas cerrar sesión?");
             if (confirmar) {
                 localStorage.removeItem('gesotec_user');
+                localStorage.removeItem('gesotec_token');
                 window.location.href = "../index.html";
             }
         });

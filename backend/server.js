@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const { rateLimit } = require('express-rate-limit');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
@@ -12,6 +13,7 @@ const metricasRoutes = require('./routes/metricas');
 const baseConocimientoRoutes = require('./routes/baseConocimiento');
 const aiSearchRoutes = require('./routes/aiSearch');
 const supabase = require('./config/supabase');
+const { verificarToken, requireRole } = require('./middleware/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -28,15 +30,24 @@ app.use('/css', express.static(path.join(__dirname, '../css')));
 app.use('/js', express.static(path.join(__dirname, '../js')));
 app.use('/images', express.static(path.join(__dirname, '../images')));
 
-// Rutas
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/tickets', ticketRoutes);
-app.use('/api/tareas', tareaRoutes);
-app.use('/api/notificaciones', notificacionRoutes);
-app.use('/api/metricas', metricasRoutes);
-app.use('/api/base-conocimiento', baseConocimientoRoutes);
-app.use('/api/ai-search', aiSearchRoutes);
+// Rate limit en endpoints de autenticación (anti fuerza bruta)
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutos
+    max: 30,
+    message: { error: 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.' }
+});
+
+// Rutas públicas
+app.use('/api/auth', authLimiter, authRoutes);
+
+// Rutas protegidas (requieren JWT)
+app.use('/api/users', verificarToken, requireRole('admin'), userRoutes);
+app.use('/api/tickets', verificarToken, ticketRoutes);
+app.use('/api/tareas', verificarToken, tareaRoutes);
+app.use('/api/notificaciones', verificarToken, notificacionRoutes);
+app.use('/api/metricas', verificarToken, requireRole('admin'), metricasRoutes);
+app.use('/api/base-conocimiento', verificarToken, baseConocimientoRoutes);
+app.use('/api/ai-search', verificarToken, aiSearchRoutes);
 
 // Ruta de health check (consulta la DB para mantener Supabase activa)
 app.get('/api/health', async (req, res) => {

@@ -15,6 +15,11 @@ function getSupabaseClient() {
     return createClient(supabaseUrl, supabaseKey);
 }
 
+// Un usuario solo puede operar sobre sus propias notificaciones; admin sobre todas
+function esDuenoOAdmin(req, usuario_id) {
+    return req.user.rol === 'admin' || req.user.id === parseInt(usuario_id);
+}
+
 /**
  * GET /api/notificaciones/usuario/:usuario_id
  * Obtener todas las notificaciones de un usuario
@@ -22,6 +27,9 @@ function getSupabaseClient() {
 router.get('/usuario/:usuario_id', async (req, res) => {
     try {
         const { usuario_id } = req.params;
+        if (!esDuenoOAdmin(req, usuario_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para ver estas notificaciones' });
+        }
         const supabase = getSupabaseClient();
         
         const { data, error } = await supabase
@@ -47,6 +55,9 @@ router.get('/usuario/:usuario_id', async (req, res) => {
 router.get('/usuario/:usuario_id/no-leidas', async (req, res) => {
     try {
         const { usuario_id } = req.params;
+        if (!esDuenoOAdmin(req, usuario_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para ver estas notificaciones' });
+        }
         const supabase = getSupabaseClient();
         
         const { data, error } = await supabase
@@ -72,6 +83,9 @@ router.get('/usuario/:usuario_id/no-leidas', async (req, res) => {
 router.get('/usuario/:usuario_id/contador', async (req, res) => {
     try {
         const { usuario_id } = req.params;
+        if (!esDuenoOAdmin(req, usuario_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para ver este contador' });
+        }
         const supabase = getSupabaseClient();
         
         const { count, error } = await supabase
@@ -95,6 +109,10 @@ router.get('/usuario/:usuario_id/contador', async (req, res) => {
  */
 router.post('/', async (req, res) => {
     try {
+        // Solo admin puede crear notificaciones manualmente (el sistema las crea internamente)
+        if (req.user.rol !== 'admin') {
+            return res.status(403).json({ error: 'No tienes permisos para crear notificaciones' });
+        }
         const { usuario_id, tipo, titulo, mensaje, ticket_id } = req.body;
         const supabase = getSupabaseClient();
 
@@ -135,6 +153,11 @@ router.put('/:id/marcar-leida', async (req, res) => {
         const { id } = req.params;
         const supabase = getSupabaseClient();
 
+        const { data: notif } = await supabase.from('notificaciones').select('usuario_id').eq('id', id).single();
+        if (!notif || !esDuenoOAdmin(req, notif.usuario_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para esta acción' });
+        }
+
         const { data, error } = await supabase
             .from('notificaciones')
             .update({ leida: true })
@@ -161,6 +184,9 @@ router.put('/:id/marcar-leida', async (req, res) => {
 router.put('/usuario/:usuario_id/marcar-todas-leidas', async (req, res) => {
     try {
         const { usuario_id } = req.params;
+        if (!esDuenoOAdmin(req, usuario_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para esta acción' });
+        }
         const supabase = getSupabaseClient();
 
         const { data, error } = await supabase
@@ -187,6 +213,11 @@ router.delete('/:id', async (req, res) => {
     try {
         const { id } = req.params;
         const supabase = getSupabaseClient();
+
+        const { data: notif } = await supabase.from('notificaciones').select('usuario_id').eq('id', id).single();
+        if (!notif || !esDuenoOAdmin(req, notif.usuario_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para esta acción' });
+        }
 
         const { error } = await supabase
             .from('notificaciones')

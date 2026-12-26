@@ -100,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const confirmar = confirm("¿Estás seguro de que deseas cerrar sesión?");
             if (confirmar) {
                 localStorage.removeItem('gesotec_user');
+                localStorage.removeItem('gesotec_token');
                 window.location.href = "../index.html";
             }
         });
@@ -171,8 +172,8 @@ document.addEventListener('DOMContentLoaded', () => {
         notificationsList.innerHTML = notificaciones.map(notif => `
             <div class="notification-item unread" data-id="${notif.id}">
                 <div class="notification-content">
-                    <div class="notification-title">${notif.titulo}</div>
-                    <div class="notification-message">${notif.mensaje}</div>
+                    <div class="notification-title">${escapeHtml(notif.titulo)}</div>
+                    <div class="notification-message">${escapeHtml(notif.mensaje)}</div>
                     <div class="notification-meta">
                         <span class="notification-time">${formatearTiempo(notif.fecha_creacion)}</span>
                         <span class="notification-type ${notif.tipo}">${formatearTipo(notif.tipo)}</span>
@@ -202,8 +203,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!notif.ticket_id) {
             modalBody.innerHTML = `
-                <div class="modal-detail-row"><span class="modal-label">Título</span><span>${notif.titulo}</span></div>
-                <div class="modal-detail-row"><span class="modal-label">Mensaje</span><span>${notif.mensaje}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Título</span><span>${escapeHtml(notif.titulo)}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Mensaje</span><span>${escapeHtml(notif.mensaje)}</span></div>
                 <div class="modal-detail-row"><span class="modal-label">Fecha</span><span>${formatearFecha(notif.fecha_creacion)}</span></div>
             `;
             return;
@@ -216,10 +217,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             modalBody.innerHTML = `
                 <div class="modal-detail-row"><span class="modal-label">Ticket</span><span>#${ticket.id}</span></div>
-                <div class="modal-detail-row"><span class="modal-label">Motivo</span><span>${ticket.asunto}</span></div>
-                <div class="modal-detail-row"><span class="modal-label">Descripción</span><span>${ticket.descripcion || '-'}</span></div>
-                <div class="modal-detail-row"><span class="modal-label">Abierto por</span><span>${ticket.usuario_nombre}</span></div>
-                <div class="modal-detail-row"><span class="modal-label">Técnico</span><span>${ticket.tecnico_nombre || 'Sin asignar'}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Motivo</span><span>${escapeHtml(ticket.asunto)}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Descripción</span><span>${escapeHtml(ticket.descripcion) || '-'}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Abierto por</span><span>${escapeHtml(ticket.usuario_nombre)}</span></div>
+                <div class="modal-detail-row"><span class="modal-label">Técnico</span><span>${escapeHtml(ticket.tecnico_nombre) || 'Sin asignar'}</span></div>
                 <div class="modal-detail-row"><span class="modal-label">Estado</span><span>${ticket.estado}</span></div>
                 <div class="modal-detail-row"><span class="modal-label">Prioridad</span><span>${ticket.prioridad}</span></div>
                 <div class="modal-detail-row"><span class="modal-label">Abierto</span><span>${formatearFecha(ticket.fecha_creacion)}</span></div>
@@ -228,6 +229,14 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             modalBody.innerHTML = '<p style="text-align:center; padding:20px;">No se pudo cargar el detalle del ticket.</p>';
         }
+    }
+
+    // Escapa texto para evitar XSS al insertarlo en innerHTML
+    function escapeHtml(texto) {
+        if (texto == null) return '';
+        const div = document.createElement('div');
+        div.textContent = String(texto);
+        return div.innerHTML;
     }
 
     // 16. Formatear fecha completa

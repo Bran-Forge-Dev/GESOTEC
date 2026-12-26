@@ -56,8 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (response.ok) {
-                // Guardar información del usuario en localStorage
+                // Guardar información del usuario y el token en localStorage
                 localStorage.setItem('gesotec_user', JSON.stringify(data.user));
+                localStorage.setItem('gesotec_token', data.token);
                 
                 alert(`Bienvenido al sistema GESOTEC, ${data.user.nombre}.`);
                 

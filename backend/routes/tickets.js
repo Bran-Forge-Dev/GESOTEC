@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/supabase');
+const { requireRole } = require('../middleware/auth');
 const { enviarEmailTicketAsignado, enviarEmailTicketActualizado } = require('../services/emailService');
 
 // Obtener todos los tickets (solo admin)
-router.get('/', async (req, res) => {
+router.get('/', requireRole('admin'), async (req, res) => {
     try {
         const { data: tickets, error } = await supabase
             .from('tickets')
@@ -38,7 +39,11 @@ router.get('/', async (req, res) => {
 // Crear nuevo ticket
 router.post('/', async (req, res) => {
     try {
-        const { asunto, descripcion, prioridad, archivo_adjunto, usuario_id } = req.body;
+        const { asunto, descripcion, prioridad, archivo_adjunto } = req.body;
+
+        // Un usuario normal solo crea tickets a su nombre;
+        // admin/tecnico pueden especificar usuario_id
+        const usuario_id = req.user.rol === 'usuario' ? req.user.id : req.body.usuario_id;
 
         // Validaciones
         if (!asunto || !descripcion || !usuario_id) {
@@ -79,6 +84,11 @@ router.get('/usuario/:usuario_id', async (req, res) => {
     try {
         const { usuario_id } = req.params;
 
+        // Un usuario solo puede ver sus propios tickets
+        if (req.user.rol === 'usuario' && req.user.id !== parseInt(usuario_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para ver estos tickets' });
+        }
+
         const { data: tickets, error } = await supabase
             .from('tickets')
             .select(`
@@ -113,6 +123,11 @@ router.get('/usuario/:usuario_id', async (req, res) => {
 router.get('/tecnico/:tecnico_id', async (req, res) => {
     try {
         const { tecnico_id } = req.params;
+
+        // Un técnico solo puede ver sus propios tickets asignados
+        if (req.user.rol === 'tecnico' && req.user.id !== parseInt(tecnico_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para ver estos tickets' });
+        }
 
         const { data: tickets, error } = await supabase
             .from('tickets')
@@ -163,6 +178,15 @@ router.get('/:id', async (req, res) => {
             return res.status(404).json({ error: 'Ticket no encontrado' });
         }
 
+        // Un usuario solo puede ver su propio ticket
+        if (req.user.rol === 'usuario' && ticket.usuario_id !== req.user.id) {
+            return res.status(403).json({ error: 'No tienes permisos para ver este ticket' });
+        }
+        // Un técnico solo puede ver tickets asignados a él
+        if (req.user.rol === 'tecnico' && ticket.tecnico_id !== req.user.id) {
+            return res.status(403).json({ error: 'No tienes permisos para ver este ticket' });
+        }
+
         // Formatear el ticket para incluir nombres
         const formattedTicket = {
             ...ticket,
@@ -197,6 +221,17 @@ router.put('/:id', async (req, res) => {
         if (checkError || !existingTicket) {
             console.error('Ticket no encontrado:', checkError);
             return res.status(404).json({ error: 'Ticket no encontrado' });
+        }
+
+        // Reglas por rol sobre qué campos puede modificar cada quien
+        if (tecnico_id !== undefined && req.user.rol !== 'admin') {
+            return res.status(403).json({ error: 'Solo un admin puede asignar técnicos' });
+        }
+        if (estado !== undefined && !['admin', 'tecnico'].includes(req.user.rol)) {
+            return res.status(403).json({ error: 'No tienes permisos para cambiar el estado' });
+        }
+        if (calificacion !== undefined && req.user.rol === 'tecnico') {
+            return res.status(403).json({ error: 'Los técnicos no pueden calificar tickets' });
         }
 
         // Construir objeto de actualización solo con campos proporcionados
@@ -362,6 +397,10 @@ router.get('/usuario/:usuario_id/estadisticas', async (req, res) => {
     try {
         const { usuario_id } = req.params;
 
+        if (req.user.rol === 'usuario' && req.user.id !== parseInt(usuario_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para ver estas estadísticas' });
+        }
+
         // Obtener todos los tickets del usuario
         const { data: tickets, error } = await supabase
             .from('tickets')
@@ -394,6 +433,10 @@ router.get('/usuario/:usuario_id/estadisticas', async (req, res) => {
 router.get('/tecnico/:tecnico_id/actividades-recientes', async (req, res) => {
     try {
         const { tecnico_id } = req.params;
+
+        if (req.user.rol === 'tecnico' && req.user.id !== parseInt(tecnico_id)) {
+            return res.status(403).json({ error: 'No tienes permisos para ver estas actividades' });
+        }
 
         // Obtener tickets resueltos por el técnico
         const { data: tickets, error } = await supabase

@@ -2,22 +2,24 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
 const supabase = require('../config/supabase');
 const { enviarEmailRecuperacion } = require('../services/emailService');
+const { JWT_SECRET } = require('../middleware/auth');
 
 // Registro de usuario
 router.post('/register', async (req, res) => {
     try {
-        const { email, password, nombre, apellido, rol, telefono, departamento } = req.body;
+        const { email, password, nombre, apellido, telefono, departamento } = req.body;
 
         // Validaciones
-        if (!email || !password || !nombre || !apellido || !rol) {
+        if (!email || !password || !nombre || !apellido) {
             return res.status(400).json({ error: 'Faltan campos requeridos' });
         }
 
-        if (!['admin', 'tecnico', 'usuario'].includes(rol)) {
-            return res.status(400).json({ error: 'Rol inválido' });
-        }
+        // El registro público siempre crea usuarios normales;
+        // roles elevados solo los asigna un admin desde /api/users
+        const rolFinal = 'usuario';
 
         // Verificar si el email ya existe
         const { data: existingUser } = await supabase
@@ -42,7 +44,7 @@ router.post('/register', async (req, res) => {
                 password_hash,
                 nombre,
                 apellido,
-                rol,
+                rol: rolFinal,
                 telefono: telefono || null,
                 departamento: departamento || null
             })
@@ -116,10 +118,18 @@ router.post('/login', async (req, res) => {
             'usuario': 'html/UserPerfil.html'
         };
 
+        // Emitir token JWT
+        const token = jwt.sign(
+            { id: user.id, email: user.email, rol: user.rol, nombre: user.nombre },
+            JWT_SECRET,
+            { expiresIn: '12h' }
+        );
+
         res.json({
             message: 'Login exitoso',
             user: userWithoutPassword,
-            redirect: redirectMap[user.rol]
+            redirect: redirectMap[user.rol],
+            token
         });
 
     } catch (error) {
