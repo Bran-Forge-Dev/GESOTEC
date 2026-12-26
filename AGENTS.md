@@ -8,6 +8,17 @@
 
 ## Deployment
 
-- Deployed on Render (free tier) as web service `gesotec` -> https://gesotec.onrender.com
+- Deployed on Render (free tier) as web service `gesotec`.
+- Custom domain: https://gesotec.branforgedev.com (CNAME en Namecheap -> gesotec.onrender.com).
 - Keep-alive: `.github/workflows/keepalive.yml` pings `/api/health` every 10 min.
-  URL can be overridden with `RENDER_URL` repo variable.
+  `/api/health` also queries Supabase to keep the free DB project awake.
+- IMPORTANT: Render blocks outbound SMTP ports (25/465/587). Emails are sent via
+  Brevo REST API (`BREVO_API_KEY` env var) — see `backend/services/emailService.js`.
+  SMTP (`EMAIL_*`) only works for local dev.
+- Frontend JS uses relative `/api` paths — works on any domain.
+
+## Password reset
+
+- Endpoints: `POST /api/auth/forgot-password` and `POST /api/auth/reset-password`.
+- Tokens stored hashed (SHA-256) in `password_reset_tokens`, 1h expiry, single-use.
+- Pages: `html/RecuperarPassword.html` (request) and `html/ResetPassword.html` (via `?token=`).
