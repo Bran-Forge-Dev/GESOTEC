@@ -16,6 +16,42 @@ const transporter = nodemailer.createTransport({
 const EMAIL_FROM = process.env.EMAIL_FROM || '"GESOTEC - Soporte Técnico" <noreply@branforgedev.com>';
 const APP_URL = process.env.APP_URL || 'https://gesotec.branforgedev.com';
 
+// Parsea "Nombre <correo@dominio.com>" a { name, email }
+function parseSender(from) {
+    const match = from.match(/^\s*"?([^"<]*)?"?\s*<([^>]+)>\s*$/);
+    if (!match) return { email: from };
+    return { name: match[1].trim() || undefined, email: match[2] };
+}
+
+// Envía email: usa la API REST de Brevo si hay BREVO_API_KEY
+// (Render bloquea puertos SMTP salientes: 25, 465, 587).
+// Si no hay key, usa SMTP con nodemailer (desarrollo local).
+async function sendEmail({ to, toName, subject, html }) {
+    const apiKey = process.env.BREVO_API_KEY;
+
+    if (apiKey) {
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'api-key': apiKey,
+                'Content-Type': 'application/json',
+                'accept': 'application/json'
+            },
+            body: JSON.stringify({
+                sender: parseSender(EMAIL_FROM),
+                to: [{ email: to, name: toName || to }],
+                subject,
+                htmlContent: html
+            })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(JSON.stringify(data));
+        return { messageId: data.messageId };
+    }
+
+    return transporter.sendMail({ from: EMAIL_FROM, to, subject, html });
+}
+
 /**
  * Enviar email de notificación de ticket asignado
  * @param {string} toEmail - Email del destinatario
@@ -25,8 +61,6 @@ const APP_URL = process.env.APP_URL || 'https://gesotec.branforgedev.com';
 async function enviarEmailTicketAsignado(toEmail, toName, ticket) {
     try {
         const mailOptions = {
-            from: EMAIL_FROM,
-            to: toEmail,
             subject: `Nuevo Ticket Asignado #${ticket.id} - ${ticket.asunto}`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -63,7 +97,7 @@ async function enviarEmailTicketAsignado(toEmail, toName, ticket) {
             `
         };
 
-        const info = await transporter.sendMail(mailOptions);
+        const info = await sendEmail({ to: toEmail, toName, ...mailOptions });
         console.log('Email enviado:', info.messageId);
         return { success: true, messageId: info.messageId };
     } catch (error) {
@@ -81,8 +115,6 @@ async function enviarEmailTicketAsignado(toEmail, toName, ticket) {
 async function enviarEmailTicketActualizado(toEmail, toName, ticket) {
     try {
         const mailOptions = {
-            from: EMAIL_FROM,
-            to: toEmail,
             subject: `Actualización de Ticket #${ticket.id} - ${ticket.asunto}`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -109,7 +141,7 @@ async function enviarEmailTicketActualizado(toEmail, toName, ticket) {
             `
         };
 
-        const info = await transporter.sendMail(mailOptions);
+        const info = await sendEmail({ to: toEmail, toName, ...mailOptions });
         console.log('Email enviado:', info.messageId);
         return { success: true, messageId: info.messageId };
     } catch (error) {
@@ -129,8 +161,6 @@ async function enviarEmailRecuperacion(toEmail, toName, resetToken) {
         const resetUrl = `${APP_URL}/html/ResetPassword.html?token=${resetToken}`;
 
         const mailOptions = {
-            from: EMAIL_FROM,
-            to: toEmail,
             subject: 'Recuperación de Contraseña - GESOTEC',
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -163,7 +193,7 @@ async function enviarEmailRecuperacion(toEmail, toName, resetToken) {
             `
         };
 
-        const info = await transporter.sendMail(mailOptions);
+        const info = await sendEmail({ to: toEmail, toName, ...mailOptions });
         console.log('Email de recuperación enviado:', info.messageId);
         return { success: true, messageId: info.messageId };
     } catch (error) {
