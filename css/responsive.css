@@ -116,4 +116,50 @@
 
     /* Modal ocupa casi toda la pantalla */
     .modal-card { width: 94%; }
+
+    /* Cabeceras de perfil: envolver para que el menú de usuario no desborde */
+    .info-header, .info-header-flex, .admin-top-header {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .header-user-group, .admin-user-info {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .data-display-box, .info-details-box {
+        min-width: 0 !important;
+        max-width: 100%;
+        flex: 1 1 100%;
+        margin-left: 0;
+        padding: 12px 16px;
+    }
+
+    .logout-group, .admin-logout-control {
+        text-align: left;
+        width: 100%;
+    }
+
+    .role-name { min-width: 0; }
+
+    /* Tarjetas de panel admin a ancho completo */
+    .admin-card {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .admin-cards-flex { padding: 0; }
+
+    /* Contenedores con menos padding en móvil */
+    .user-info-card, .admin-info-section,
+    .admin-main-container, .panel-box {
+        padding: 16px;
+    }
+
+    .ticket-row {
+        padding: 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
 }
