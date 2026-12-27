@@ -25,8 +25,7 @@
 
 ## Pendientes
 
-- Responsive: auditar dashboards en móvil (<600px) — media queries para tarjetas,
-  tablas con scroll horizontal, menús que colapsen. Prioridad media.
-- Seguridad API: los endpoints no tienen autenticación (cualquiera puede llamar
-  /api/users, /api/tickets, etc.) — evaluar middleware con JWT o sesión.
-- `/api/auth/register` permite self-registro con rol 'admin' — restringir.
+- Responsive fino por página (ej. detalles específicos de dashboards en <600px);
+  base compartida hecha: `css/responsive.css` + `js/responsive.js` (sidebar
+  off-canvas con hamburguesa, tablas con scroll, grillas a 1 columna).
+- Cambio de contraseña desde el perfil (opcional).
