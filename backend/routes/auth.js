@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const supabase = require('../config/supabase');
 const { enviarEmailRecuperacion } = require('../services/emailService');
-const { JWT_SECRET } = require('../middleware/auth');
+const { JWT_SECRET, verificarToken } = require('../middleware/auth');
 
 // Registro de usuario
 router.post('/register', async (req, res) => {
@@ -251,6 +251,54 @@ router.post('/reset-password', async (req, res) => {
 
     } catch (error) {
         console.error('Error en reset-password:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+// Cambiar contraseña estando autenticado (requiere la contraseña actual)
+router.post('/change-password', verificarToken, async (req, res) => {
+    try {
+        const { passwordActual, passwordNueva } = req.body;
+
+        if (!passwordActual || !passwordNueva) {
+            return res.status(400).json({ error: 'Debes indicar la contraseña actual y la nueva' });
+        }
+
+        if (passwordNueva.length < 6) {
+            return res.status(400).json({ error: 'La nueva contraseña debe tener al menos 6 caracteres' });
+        }
+
+        const { data: user, error } = await supabase
+            .from('usuarios')
+            .select('id, password_hash')
+            .eq('id', req.user.id)
+            .single();
+
+        if (error || !user) {
+            return res.status(404).json({ error: 'Usuario no encontrado' });
+        }
+
+        const valida = await bcrypt.compare(passwordActual, user.password_hash);
+        if (!valida) {
+            return res.status(401).json({ error: 'La contraseña actual es incorrecta' });
+        }
+
+        const passwordHash = await bcrypt.hash(passwordNueva, 10);
+
+        const { error: updateError } = await supabase
+            .from('usuarios')
+            .update({ password_hash: passwordHash })
+            .eq('id', user.id);
+
+        if (updateError) {
+            console.error('Error al cambiar contraseña:', updateError);
+            return res.status(500).json({ error: 'Error al actualizar la contraseña' });
+        }
+
+        res.json({ message: 'Contraseña actualizada exitosamente' });
+
+    } catch (error) {
+        console.error('Error en change-password:', error);
         res.status(500).json({ error: 'Error interno del servidor' });
     }
 });
