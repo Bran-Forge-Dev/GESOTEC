@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GESOTEC - Editar Usuario</title>
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/AdminNuevoUsuario.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="main-header">
+            <div class="header-logo-block">
+                <img src="../images/icon_gesotec.png" alt="Logo">
+            </div>
+            <div class="header-title-block">
+                <h1>Gestión de Soporte Tecnológico</h1>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <a href="AdminPerfil.html" class="nav-item">
+                        🏠 Panel de Control
+                    </a>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-pill">
+                        <div class="user-avatar">👤</div>
+                        <div class="user-meta">
+                            <p>Administrador</p>
+                            <a href="AdminPerfil.html" class="profile-link">Ver Perfil</a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <div class="form-container-white">
+                    <header class="form-header">
+                        <a href="AdminGestionUsuarios.html" class="btn-back">←</a>
+                        <div class="header-text">
+                            <h2>Editar Usuario</h2>
+                            <p>Modifica la información del usuario seleccionado</p>
+                        </div>
+                    </header>
+
+                    <form id="editUserForm" class="register-form">
+                        <div class="input-group">
+                            <label>Nombre Completo</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">👤</span>
+                                <input type="text" id="userName" placeholder="Ingresa nombre completo" required>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Correo Electrónico</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">✉️</span>
+                                <input type="email" id="userEmail" disabled>
+                            </div>
+                            <small class="helper-text">El correo no puede modificarse</small>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Rol de Usuario</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">🪪</span>
+                                <select id="userRole" required>
+                                    <option value="" disabled>Seleccionar rol</option>
+                                    <option value="usuario">Usuario Final</option>
+                                    <option value="tecnico">Agente técnico</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                            <small class="helper-text">Define los permisos de acceso de la plataforma</small>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Teléfono</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">📞</span>
+                                <input type="tel" id="userTelefono" placeholder="+55 1234567890">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Departamento</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">🏢</span>
+                                <input type="text" id="userDepartamento" placeholder="Ej: Departamento de IT">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>ID de Empleado</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">🪪</span>
+                                <input type="text" id="userIdEmpleado" placeholder="Ej: EMP-1234">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Fecha de Ingreso</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">📅</span>
+                                <input type="date" id="userFechaIngreso">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Turno</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">🕒</span>
+                                <select id="userTurno">
+                                    <option value="">Sin turno asignado</option>
+                                    <option value="8:00 - 16:00">Mañana (8:00 - 16:00)</option>
+                                    <option value="16:00 - 00:00">Tarde (16:00 - 00:00)</option>
+                                    <option value="00:00 - 8:00">Noche (00:00 - 8:00)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Estado</label>
+                            <div class="input-with-icon">
+                                <span class="inner-icon">⚡</span>
+                                <select id="userActivo">
+                                    <option value="true">Activo</option>
+                                    <option value="false">Desactivado</option>
+                                </select>
+                            </div>
+                            <small class="helper-text">Un usuario desactivado no puede iniciar sesión</small>
+                        </div>
+
+                        <footer class="form-actions">
+                            <button type="button" class="btn-cancel" onclick="window.location.href='AdminGestionUsuarios.html'">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn-save">
+                                <span class="save-icon">💾</span> Guardar Cambios
+                            </button>
+                        </footer>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="../js/authFetch.js"></script>
+    <script src="../js/responsive.js"></script>
+    <script src="../js/AdminEditarUsuario.js"></script>
+</body>
+</html>

@@ -44,6 +44,26 @@ router.get('/tecnicos', async (req, res) => {
 });
 
 // Crear nuevo usuario (solo admin)
+// Obtener un usuario por id (va después de /tecnicos para no capturarlo)
+router.get('/:id', async (req, res) => {
+    try {
+        const { data: user, error } = await supabase
+            .from('usuarios')
+            .select('id, email, nombre, apellido, rol, telefono, departamento, id_empleado, fecha_ingreso, turno, activo')
+            .eq('id', req.params.id)
+            .single();
+
+        if (error || !user) {
+            return res.status(404).json({ error: 'Usuario no encontrado' });
+        }
+
+        res.json(user);
+    } catch (error) {
+        console.error('Error al obtener usuario:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
 router.post('/', async (req, res) => {
     try {
         const { email, password, nombre, apellido, rol, telefono, departamento, id_empleado, fecha_ingreso, turno } = req.body;
@@ -110,7 +130,7 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre, apellido, telefono, departamento, rol, activo } = req.body;
+        const { nombre, apellido, telefono, departamento, rol, activo, id_empleado, fecha_ingreso, turno } = req.body;
 
         const { data: updatedUser, error } = await supabase
             .from('usuarios')
@@ -120,7 +140,10 @@ router.put('/:id', async (req, res) => {
                 telefono,
                 departamento,
                 rol,
-                activo
+                activo,
+                id_empleado,
+                fecha_ingreso,
+                turno
             })
             .eq('id', id)
             .select('id, email, nombre, apellido, rol, telefono, departamento, activo')

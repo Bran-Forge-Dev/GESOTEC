@@ -68,6 +68,11 @@ app.get('/', (req, res) => {
 
 // Catch-all para SPA (Single Page Application)
 app.get('*', (req, res) => {
+    // No disfrazar archivos inexistentes de index.html: un 404 real
+    // evita que links rotos muestren el login sin estilos
+    if (req.path.includes('.') || req.path.startsWith('/api')) {
+        return res.status(404).send('Página no encontrada');
+    }
     res.sendFile(path.join(__dirname, '../index.html'));
 });
 
