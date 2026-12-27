@@ -165,4 +165,7 @@
         flex-wrap: wrap;
         gap: 8px;
     }
+
+    /* Columnas kanban más angostas: se ve la siguiente columna */
+    .kanban-column { flex: 0 0 82%; }
 }
