@@ -44,7 +44,7 @@
         overflow-y: auto;
     }
 
-    .sidebar.open { transform: translateX(0); }
+    .sidebar.sidebar-open { transform: translateX(0); }
 
     .sidebar-overlay {
         display: block;

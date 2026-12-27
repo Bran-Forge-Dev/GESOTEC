@@ -18,14 +18,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(overlay);
 
     function cerrarMenu() {
-        sidebar.classList.remove('open');
+        sidebar.classList.remove('sidebar-open');
         overlay.classList.remove('show');
     }
 
     menuBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        sidebar.classList.toggle('open');
-        overlay.classList.toggle('show', sidebar.classList.contains('open'));
+        sidebar.classList.toggle('sidebar-open');
+        overlay.classList.toggle('show', sidebar.classList.contains('sidebar-open'));
     });
 
     overlay.addEventListener('click', cerrarMenu);
