@@ -5,11 +5,14 @@
 
 @media (max-width: 768px) {
 
+    /* Nunca permitir scroll horizontal a nivel página */
+    html, body { overflow-x: hidden; }
+
     /* Header compacto */
     .main-header { height: 64px; }
     .header-logo-block { width: 72px; }
     .header-logo-block img { height: 76px; }
-    .header-title-block { padding-left: 12px; }
+    .header-title-block { padding-left: 12px; min-width: 0; overflow: hidden; }
     .header-title-block h1 { font-size: 17px; line-height: 1.2; }
 
     /* Botón hamburguesa */
@@ -63,7 +66,7 @@
     }
 
     /* Contenido */
-    .main-content { padding: 16px; }
+    .main-content { padding: 16px; min-width: 0; }
 
     /* Tablas con scroll horizontal */
     .table-container {
