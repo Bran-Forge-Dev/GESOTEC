@@ -33,6 +33,9 @@
   de estado en los historiales).
 - Revisado en emulador ~393px: login, perfiles, historiales, tablero OK.
 
-## Pendientes
+## Cambio de contraseña
 
-- Cambio de contraseña desde el perfil (opcional).
+- `POST /api/auth/change-password` (JWT requerido, verifica la contraseña actual).
+- `js/cambiarPassword.js` + `css/cambiarPassword.css` (clases `cp-`): inyecta el
+  modal, un item en `.user-menu-dropdown` y un boton junto a `#openEditModal`.
+- Incluido en los 3 dashboards y en User/TecVerPerfil.
