@@ -23,9 +23,16 @@
 - Tokens stored hashed (SHA-256) in `password_reset_tokens`, 1h expiry, single-use.
 - Pages: `html/RecuperarPassword.html` (request) and `html/ResetPassword.html` (via `?token=`).
 
+## Responsive
+
+- Estilos compartidos: `css/responsive.css` + `js/responsive.js` (hamburguesa,
+  sidebar off-canvas, tablas con scroll, grillas a 1 columna).
+- IMPORTANTE: `responsive.css` debe ser el ULTIMO <link> de cada pagina porque
+  varios CSS de pagina duplican reglas del layout y ganarian si se cargan despues.
+- El sidebar usa la clase `sidebar-open` (no `open`, que colisiona con badges
+  de estado en los historiales).
+- Revisado en emulador ~393px: login, perfiles, historiales, tablero OK.
+
 ## Pendientes
 
-- Responsive fino por página (ej. detalles específicos de dashboards en <600px);
-  base compartida hecha: `css/responsive.css` + `js/responsive.js` (sidebar
-  off-canvas con hamburguesa, tablas con scroll, grillas a 1 columna).
 - Cambio de contraseña desde el perfil (opcional).
