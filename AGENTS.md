@@ -39,3 +39,13 @@
 - `js/cambiarPassword.js` + `css/cambiarPassword.css` (clases `cp-`): inyecta el
   modal, un item en `.user-menu-dropdown` y un boton junto a `#openEditModal`.
 - Incluido en los 3 dashboards y en User/TecVerPerfil.
+
+## PWA
+
+- `manifest.webmanifest` en raiz + `sw.js` (service worker) + `js/pwa.js` (registro).
+- Estrategia: /api nunca se cachea; HTML/CSS/JS network-first con fallback;
+  /images cache-first.
+- IMPORTANTE: bump `CACHE_VERSION` en sw.js en cada deploy que cambie archivos
+  estaticos, si no los clientes pueden servir versiones viejas.
+- Iconos generados en images/ (icon-192, icon-512, apple-touch-icon) desde
+  icon_gesotec.png con fondo #1976d2.
