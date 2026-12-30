@@ -95,9 +95,10 @@
                             <div class="upload-content">
                                 <span class="upload-icon">☁️</span>
                                 <p><span class="blue-text">Subir un archivo</span> o arrastrar y soltar</p>
-                                <p class="upload-hint">PNG, JPG, PDF hasta 10MB</p>
+                                <p class="upload-hint" id="uploadHint">PNG, JPG, PDF hasta 5MB</p>
                             </div>
-                            <input type="file" id="fileInput" hidden>
+                            <input type="file" id="fileInput" hidden
+                                   accept="image/png,image/jpeg,image/gif,image/webp,.pdf,.txt,.doc,.docx">
                         </div>
                     </div>
 

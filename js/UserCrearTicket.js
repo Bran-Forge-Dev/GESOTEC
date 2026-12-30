@@ -158,6 +158,34 @@ document.addEventListener('DOMContentLoaded', () => {
         dropZone.style.backgroundColor = "#fcfcfc";
     });
 
+    // Soltar archivo en la zona
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.backgroundColor = "#fcfcfc";
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            mostrarArchivoSeleccionado();
+        }
+    });
+
+    // Archivo elegido desde el selector
+    fileInput.addEventListener('change', mostrarArchivoSeleccionado);
+
+    function mostrarArchivoSeleccionado() {
+        const hint = document.getElementById('uploadHint');
+        const f = fileInput.files[0];
+        if (!f) return;
+        if (f.size > 5 * 1024 * 1024) {
+            alert('El archivo supera el máximo de 5MB');
+            fileInput.value = '';
+            hint.textContent = 'PNG, JPG, PDF hasta 5MB';
+            return;
+        }
+        hint.textContent = `📎 ${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`;
+        hint.style.color = '#2e7d32';
+        hint.style.fontWeight = 'bold';
+    }
+
     // Manejar envío del formulario
     ticketForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -181,6 +209,29 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (response.ok) {
+                // Si hay archivo adjunto, subirlo al ticket recién creado
+                const archivo = fileInput.files[0];
+                if (archivo && data.ticket && data.ticket.id) {
+                    try {
+                        const fd = new FormData();
+                        fd.append('archivo', archivo);
+                        fd.append('mensaje', 'Archivo adjunto al crear el ticket');
+                        const resAdj = await fetch(`/api/tickets/${data.ticket.id}/adjuntos`, {
+                            method: 'POST',
+                            body: fd
+                        });
+                        if (!resAdj.ok) {
+                            const errAdj = await resAdj.json().catch(() => ({}));
+                            alert(`Ticket creado, pero el archivo no se pudo subir: ${errAdj.error || 'error desconocido'}`);
+                            window.location.href = "UserPerfil.html";
+                            return;
+                        }
+                    } catch (errAdj) {
+                        alert('Ticket creado, pero hubo un error al subir el archivo');
+                        window.location.href = "UserPerfil.html";
+                        return;
+                    }
+                }
                 alert('¡Ticket creado con éxito!');
                 window.location.href = "UserPerfil.html";
             } else {
