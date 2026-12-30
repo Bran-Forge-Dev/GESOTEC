@@ -248,3 +248,29 @@
     background-color: #ccc;
     cursor: not-allowed;
 }
+
+/* Sección de cierre del ticket (solo dueño, cuando está Resuelto) */
+.cerrar-ticket-box {
+    flex: 1;
+}
+
+.cerrar-hint {
+    font-size: 13px;
+    color: #666;
+    margin: 0 0 8px;
+}
+
+.btn-cerrar-ticket {
+    padding: 8px 16px;
+    background-color: #2e7d32;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.btn-cerrar-ticket:hover {
+    background-color: #1b5e20;
+}

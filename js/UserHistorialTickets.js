@@ -143,6 +143,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     calificacionActualSection.style.display = 'none';
                 }
 
+                // Solo el dueño puede cerrar el ticket, una vez que el técnico
+                // lo marcó como Resuelto (valida que el problema quedó arreglado)
+                document.getElementById('cerrarTicketSection').style.display =
+                    ticket.estado === 'Resuelto' ? 'flex' : 'none';
+
                 TicketComments.appendTo(document.querySelector('#ticketModal .modal-body'), ticketId);
 
                 // Mostrar el modal
@@ -209,6 +214,36 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error('Error al enviar calificación:', error);
+            alert('Error de conexión con el servidor');
+        }
+    });
+
+    // Cerrar ticket: el dueño confirma que el problema quedó resuelto
+    document.getElementById('btnCerrarTicket').addEventListener('click', async () => {
+        const confirmar = confirm('¿Confirmas que el problema fue resuelto? El ticket quedará cerrado definitivamente.');
+        if (!confirmar) return;
+
+        try {
+            const response = await fetch(`/api/tickets/${currentTicketId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    estado: 'Cerrado'
+                })
+            });
+
+            if (response.ok) {
+                alert('Ticket cerrado correctamente');
+                mostrarDetallesTicket(currentTicketId);
+                cargarTickets();
+            } else {
+                const data = await response.json().catch(() => ({}));
+                alert(data.error || 'Error al cerrar el ticket');
+            }
+        } catch (error) {
+            console.error('Error al cerrar ticket:', error);
             alert('Error de conexión con el servidor');
         }
     });

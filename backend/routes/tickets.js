@@ -348,8 +348,20 @@ router.put('/:id', async (req, res) => {
         if (tecnico_id !== undefined && req.user.rol !== 'admin') {
             return res.status(403).json({ error: 'Solo un admin puede asignar técnicos' });
         }
-        if (estado !== undefined && !['admin', 'tecnico'].includes(req.user.rol)) {
-            return res.status(403).json({ error: 'No tienes permisos para cambiar el estado' });
+        if (estado !== undefined) {
+            const esDueno = req.user.id === existingTicket.usuario_id;
+            if (estado === 'Cerrado') {
+                // El técnico propone 'Resuelto'; solo el dueño valida y cierra
+                // (o un admin, que puede cerrar cualquier ticket)
+                if (req.user.rol !== 'admin' && !esDueno) {
+                    return res.status(403).json({ error: 'Solo el usuario que creó el ticket puede cerrarlo' });
+                }
+                if (existingTicket.estado !== 'Resuelto' && req.user.rol !== 'admin') {
+                    return res.status(400).json({ error: 'Solo se puede cerrar un ticket marcado como Resuelto' });
+                }
+            } else if (!['admin', 'tecnico'].includes(req.user.rol)) {
+                return res.status(403).json({ error: 'No tienes permisos para cambiar el estado' });
+            }
         }
         if (calificacion !== undefined && req.user.rol === 'tecnico') {
             return res.status(403).json({ error: 'Los técnicos no pueden calificar tickets' });
@@ -455,44 +467,55 @@ router.put('/:id', async (req, res) => {
         if (estado !== undefined && estado !== existingTicket.estado) {
             console.log('Estado cambió. Nuevo estado:', estado, 'Estado anterior:', existingTicket.estado);
             try {
-                // Obtener datos del usuario
-                const { data: usuario, error: usuarioError } = await supabase
-                    .from('usuarios')
-                    .select('nombre, apellido, email')
-                    .eq('id', existingTicket.usuario_id)
-                    .single();
+                // Si el dueño cerró su ticket, avisar al técnico asignado;
+                // cualquier otro cambio de estado avisa al dueño
+                const cerroDueno = estado === 'Cerrado' && req.user.id === existingTicket.usuario_id;
+                const notificarA = cerroDueno ? existingTicket.tecnico_id : existingTicket.usuario_id;
 
-                console.log('Datos del usuario:', usuario, 'Error:', usuarioError);
+                if (notificarA) {
+                    // Obtener datos del usuario a notificar
+                    const { data: usuario, error: usuarioError } = await supabase
+                        .from('usuarios')
+                        .select('nombre, apellido, email')
+                        .eq('id', notificarA)
+                        .single();
 
-                if (!usuarioError && usuario) {
-                    // Crear notificación en la base de datos
-                    const { error: notifError } = await supabase
-                        .from('notificaciones')
-                        .insert({
-                            usuario_id: existingTicket.usuario_id,
-                            tipo: 'ticket_actualizado',
-                            titulo: `Ticket #${updatedTicket.id} Actualizado`,
-                            mensaje: `El estado de tu ticket ha cambiado a: ${estado}`,
-                            ticket_id: updatedTicket.id,
-                            leida: false
-                        });
+                    console.log('Datos del usuario:', usuario, 'Error:', usuarioError);
 
-                    if (notifError) {
-                        console.error('Error al crear notificación:', notifError);
+                    if (!usuarioError && usuario) {
+                        // Crear notificación en la base de datos
+                        const { error: notifError } = await supabase
+                            .from('notificaciones')
+                            .insert({
+                                usuario_id: notificarA,
+                                tipo: 'ticket_actualizado',
+                                titulo: `Ticket #${updatedTicket.id} ${cerroDueno ? 'Cerrado' : 'Actualizado'}`,
+                                mensaje: cerroDueno
+                                    ? `${req.user.nombre} confirmó la solución y cerró el ticket`
+                                    : `El estado de tu ticket ha cambiado a: ${estado}`,
+                                ticket_id: updatedTicket.id,
+                                leida: false
+                            });
+
+                        if (notifError) {
+                            console.error('Error al crear notificación:', notifError);
+                        } else {
+                            console.log('Notificación creada exitosamente para usuario:', notificarA);
+                        }
+
+                        // Email solo al dueño (el técnico se entera por la campana)
+                        if (!cerroDueno) {
+                            enviarEmailTicketActualizado(
+                                usuario.email,
+                                `${usuario.nombre} ${usuario.apellido || ''}`,
+                                updatedTicket
+                            )
+                                .then(r => console.log('Resultado de envío de email de actualización:', r))
+                                .catch(e => console.error('Error al enviar email de actualización:', e));
+                        }
                     } else {
-                        console.log('Notificación creada exitosamente para usuario:', existingTicket.usuario_id);
+                        console.error('Error al obtener datos del usuario:', usuarioError);
                     }
-
-                    // Enviar email al usuario en segundo plano (no bloquea la respuesta)
-                    enviarEmailTicketActualizado(
-                        usuario.email,
-                        `${usuario.nombre} ${usuario.apellido || ''}`,
-                        updatedTicket
-                    )
-                        .then(r => console.log('Resultado de envío de email de actualización:', r))
-                        .catch(e => console.error('Error al enviar email de actualización:', e));
-                } else {
-                    console.error('Error al obtener datos del usuario:', usuarioError);
                 }
             } catch (emailError) {
                 console.error('Error al enviar email de actualización:', emailError);
