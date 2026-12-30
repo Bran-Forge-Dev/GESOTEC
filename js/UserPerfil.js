@@ -311,6 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="modal-detail-row"><span class="modal-label">Abierto</span><span>${formatearFecha(ticket.fecha_creacion)}</span></div>
                 <div class="modal-detail-row"><span class="modal-label">Actualizado</span><span>${formatearFecha(ticket.fecha_actualizacion)}</span></div>
             `;
+            TicketComments.appendTo(modalBody, notif.ticket_id);
         } catch (error) {
             modalBody.innerHTML = '<p style="text-align:center; padding:20px;">No se pudo cargar el detalle del ticket.</p>';
         }

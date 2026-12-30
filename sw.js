@@ -6,7 +6,7 @@
 // IMPORTANTE: bump CACHE_VERSION en cada deploy que cambie archivos
 // estáticos, si no el navegador puede servir versiones viejas.
 
-const CACHE_VERSION = 'gesotec-v6';
+const CACHE_VERSION = 'gesotec-v7';
 
 const PRECACHE = [
     '/',

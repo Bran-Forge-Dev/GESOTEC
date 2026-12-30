@@ -95,6 +95,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('modalFechaCreacion').textContent = formatearFecha(ticket.fecha_creacion);
                 document.getElementById('modalFechaActualizacion').textContent = formatearFecha(ticket.fecha_actualizacion);
 
+                TicketComments.appendTo(document.querySelector('#ticketModal .modal-body'), ticketId);
+
                 // Mostrar el modal
                 modal.style.display = 'flex';
             } else {

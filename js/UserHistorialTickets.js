@@ -143,6 +143,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     calificacionActualSection.style.display = 'none';
                 }
 
+                TicketComments.appendTo(document.querySelector('#ticketModal .modal-body'), ticketId);
+
                 // Mostrar el modal
                 modal.style.display = 'flex';
             } else {

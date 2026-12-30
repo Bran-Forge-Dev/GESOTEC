@@ -1,0 +1,115 @@
+/* Hilo de comentarios en tickets (inyectado por js/comentarios.js).
+   Prefijo tc- para no colisionar con CSS de cada página. */
+
+.tc-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.tc-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin: 0 0 12px;
+    color: #333;
+}
+
+.tc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.tc-msg {
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+.tc-msg-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+}
+
+.tc-autor {
+    font-size: 13px;
+    font-weight: bold;
+    color: #333;
+}
+
+.tc-rol {
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+}
+
+.tc-rol-admin { background: #1976d2; color: white; }
+.tc-rol-tecnico { background: #d1e2f3; color: #1565c0; }
+.tc-rol-usuario { background: #e0e0e0; color: #555; }
+
+.tc-fecha {
+    font-size: 11px;
+    color: #999;
+    margin-left: auto;
+}
+
+.tc-texto {
+    font-size: 14px;
+    color: #444;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.tc-vacio, .tc-error {
+    font-size: 13px;
+    color: #999;
+    text-align: center;
+    padding: 8px;
+}
+
+.tc-error { color: #d32f2f; }
+
+.tc-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.tc-input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 40px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.tc-input:focus { border-color: #1976d2; }
+
+.tc-send {
+    background: #1976d2;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.tc-send:disabled { background: #90caf9; cursor: default; }

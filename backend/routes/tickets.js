@@ -202,6 +202,127 @@ router.get('/:id', async (req, res) => {
     }
 });
 
+// --- Comentarios en tickets ---
+
+// Obtiene el ticket verificando acceso (mismo criterio que GET /:id).
+// Devuelve el ticket o null tras responder 404/403.
+async function ticketConPermiso(req, res, id) {
+    const { data: ticket, error } = await supabase
+        .from('tickets')
+        .select('id, asunto, usuario_id, tecnico_id')
+        .eq('id', id)
+        .single();
+
+    if (error || !ticket) {
+        res.status(404).json({ error: 'Ticket no encontrado' });
+        return null;
+    }
+    if (req.user.rol === 'usuario' && ticket.usuario_id !== req.user.id) {
+        res.status(403).json({ error: 'No tienes permisos para ver este ticket' });
+        return null;
+    }
+    if (req.user.rol === 'tecnico' && ticket.tecnico_id !== req.user.id) {
+        res.status(403).json({ error: 'No tienes permisos para ver este ticket' });
+        return null;
+    }
+    return ticket;
+}
+
+// Listar comentarios de un ticket
+router.get('/:id/comentarios', async (req, res) => {
+    try {
+        const ticket = await ticketConPermiso(req, res, req.params.id);
+        if (!ticket) return;
+
+        const { data: comentarios, error } = await supabase
+            .from('ticket_comentarios')
+            .select(`
+                id, mensaje, fecha_creacion, usuario_id,
+                usuarios!ticket_comentarios_usuario_id_fkey (nombre, apellido, rol)
+            `)
+            .eq('ticket_id', req.params.id)
+            .order('fecha_creacion', { ascending: true });
+
+        if (error) {
+            console.error('Error al obtener comentarios:', error);
+            return res.status(500).json({ error: 'Error al obtener comentarios' });
+        }
+
+        res.json(comentarios.map(c => ({
+            id: c.id,
+            mensaje: c.mensaje,
+            fecha_creacion: c.fecha_creacion,
+            usuario_id: c.usuario_id,
+            autor_nombre: c.usuarios ? `${c.usuarios.nombre} ${c.usuarios.apellido || ''}`.trim() : 'Usuario',
+            autor_rol: c.usuarios ? c.usuarios.rol : 'usuario'
+        })));
+
+    } catch (error) {
+        console.error('Error en GET comentarios:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+// Agregar comentario a un ticket
+router.post('/:id/comentarios', async (req, res) => {
+    try {
+        const { mensaje } = req.body;
+
+        if (!mensaje || !mensaje.trim()) {
+            return res.status(400).json({ error: 'El comentario no puede estar vacío' });
+        }
+
+        const ticket = await ticketConPermiso(req, res, req.params.id);
+        if (!ticket) return;
+
+        const { data: comentario, error } = await supabase
+            .from('ticket_comentarios')
+            .insert({
+                ticket_id: ticket.id,
+                usuario_id: req.user.id,
+                mensaje: mensaje.trim()
+            })
+            .select('id, mensaje, fecha_creacion, usuario_id')
+            .single();
+
+        if (error) {
+            console.error('Error al crear comentario:', error);
+            return res.status(500).json({ error: 'Error al crear comentario' });
+        }
+
+        // Notificar a la otra parte: si comenta el dueño avisa al técnico
+        // asignado; si comenta técnico/admin avisa al dueño del ticket
+        const destinatarios = new Set();
+        if (req.user.id !== ticket.usuario_id) destinatarios.add(ticket.usuario_id);
+        if (ticket.tecnico_id && req.user.id !== ticket.tecnico_id) destinatarios.add(ticket.tecnico_id);
+
+        const preview = mensaje.trim().slice(0, 100);
+        for (const dest of destinatarios) {
+            const { error: notifError } = await supabase
+                .from('notificaciones')
+                .insert({
+                    usuario_id: dest,
+                    tipo: 'ticket_comentario',
+                    titulo: `Nuevo comentario en Ticket #${ticket.id}`,
+                    mensaje: `${req.user.nombre}: ${preview}`,
+                    ticket_id: ticket.id,
+                    leida: false
+                });
+            if (notifError) console.error('Error al notificar comentario:', notifError);
+        }
+
+        res.status(201).json({
+            ...comentario,
+            autor_nombre: req.user.nombre,
+            autor_rol: req.user.rol
+        });
+
+    } catch (error) {
+        console.error('Error en POST comentarios:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
 // Actualizar ticket
 router.put('/:id', async (req, res) => {
     try {

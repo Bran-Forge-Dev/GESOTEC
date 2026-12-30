@@ -193,6 +193,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Seleccionar el técnico actual en el select
                 selectTecnico.value = ticket.tecnico_id || '';
 
+                TicketComments.appendTo(document.querySelector('#ticketModal .modal-body'), ticketId);
+
                 // Mostrar el modal
                 modal.style.display = 'block';
             } else {
