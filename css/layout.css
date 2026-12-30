@@ -20,7 +20,7 @@ body {
 /* HEADER: BLOQUES MACIZOS CON ALTURA FIJA E INAMOVIBLE */
 .main-header {
     display: flex;
-    height: 100px; /* Altura bloqueada a 100px */
+    height: 64px; /* Altura bloqueada a 100px */
     width: 100%;
     flex-shrink: 0; /* Evita que el header se colapse */
 }
@@ -39,7 +39,7 @@ body {
 .header-logo-block img {
     /* Modifica estos valores para cambiar el tamaño del icono 
        sin afectar nunca el alto de 100px del header */
-    height: 150px; 
+    height: 76px; 
     width: auto;
     
     object-fit: contain;
@@ -51,12 +51,12 @@ body {
     flex: 1;
     display: flex;
     align-items: center;
-    padding-left: 50px;
+    padding-left: 24px;
 }
 
 .header-title-block h1 {
     color: white;
-    font-size: 32px;
+    font-size: 20px;
     font-weight: 600;
 }
 
