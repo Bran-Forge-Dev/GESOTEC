@@ -90,6 +90,13 @@ body {
     font-size: 15px;
 }
 
+.nav-icon {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
 .nav-item.active {
     background-color: #5a5a5a;
 }
