@@ -171,16 +171,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 14. Formatear tiempo relativo
     function formatearTiempo(fecha) {
-        const ahora = new Date();
-        const fechaNotif = new Date(fecha);
-        const diffMinutos = Math.floor((ahora - fechaNotif) / 60000);
-
-        if (diffMinutos < 1) return 'Ahora mismo';
-        if (diffMinutos < 60) return `Hace ${diffMinutos} min`;
-        const diffHoras = Math.floor(diffMinutos / 60);
-        if (diffHoras < 24) return `Hace ${diffHoras} h`;
-        const diffDias = Math.floor(diffHoras / 24);
-        return `Hace ${diffDias} días`;
+        const f = new Date(fecha);
+        const mismoDia = f.toDateString() === new Date().toDateString();
+        return f.toLocaleString('es-MX', mismoDia
+            ? { hour: '2-digit', minute: '2-digit' }
+            : { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
 
     // 15. Formatear tipo de notificación
@@ -188,6 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tipos = {
             'ticket_asignado': 'Ticket Asignado',
             'ticket_actualizado': 'Actualización',
+            'ticket_comentario': 'Comentario',
             'ticket_cerrado': 'Cerrado'
         };
         return tipos[tipo] || tipo;
