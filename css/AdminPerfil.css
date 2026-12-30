@@ -2,7 +2,7 @@
 .admin-main-container {
     background: white;
     border: 1px solid #e0e0e0;
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 30px;
     min-height: 80vh;
 }
@@ -59,7 +59,7 @@
     padding: 5px 10px;
     border: 1px solid #e0e0e0;
     background: #e0e0e0;
-    border-radius: 4px;
+    border-radius: 6px;
     font-weight: bold;
     cursor: pointer;
 }

@@ -2,7 +2,7 @@
 .metrics-main-container {
     background: white;
     border: 1px solid #e0e0e0;
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 30px;
     min-height: 80vh;
 }
@@ -80,7 +80,7 @@
 .filter-group select {
     padding: 8px 12px;
     border: 1px solid #e0e0e0;
-    border-radius: 4px;
+    border-radius: 6px;
     font-size: 14px;
     background: white;
     cursor: pointer;
@@ -91,7 +91,7 @@
     background: #1976d2;
     color: white;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
     display: flex;

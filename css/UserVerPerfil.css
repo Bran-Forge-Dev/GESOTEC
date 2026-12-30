@@ -30,7 +30,7 @@
     color: white;
     border: none;
     padding: 10px 25px;
-    border-radius: 5px;
+    border-radius: 6px;
     font-weight: bold;
     cursor: pointer;
 }
@@ -100,7 +100,7 @@
 .m-group select {
     padding: 10px;
     border: 1px solid #ccc;
-    border-radius: 4px;
+    border-radius: 6px;
     font-size: 14px;
     width: 100%;
     background-color: white;
@@ -113,13 +113,13 @@
 }
 
 .m-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-.m-btn-pri { background: #1976d2; color: white; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-.m-btn-sec { background: white; border: 1px solid #ccc; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.m-btn-pri { background: #1976d2; color: white; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+.m-btn-sec { background: white; border: 1px solid #ccc; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; }
 
 /* BOLT ICON FOOTER */
 .avatar-footer-container { position: relative; }
 .bolt-icon-footer { 
     position: absolute; bottom: 0; right: -5px; background: #2ecc71; 
     color: white; font-size: 10px; width: 15px; height: 15px; 
-    border-radius: 3px; display: flex; align-items: center; justify-content: center; border: 1px solid white;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center; border: 1px solid white;
 }
