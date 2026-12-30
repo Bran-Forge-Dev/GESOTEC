@@ -185,11 +185,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch(`/api/notificaciones/usuario/${usuario.id}/contador`);
             const data = await response.json();
 
-            if (response.ok && data.contador > 0) {
+            if (response.ok) {
                 const badge = document.getElementById('notificationBadge');
                 if (badge) {
                     badge.textContent = data.contador;
-                    badge.classList.remove('hidden');
+                    badge.classList.toggle('hidden', data.contador <= 0);
                 }
             }
         } catch (error) {
