@@ -58,3 +58,15 @@
   (helper `ticketConPermiso`). Al comentar se notifica in-app a la otra parte.
 - Frontend: `js/comentarios.js` (`TicketComments.appendTo(container, ticketId)`)
   + `css/comentarios.css` (clases `tc-`), insertado en los 7 modales de detalle.
+
+## Adjuntos en tickets
+
+- Bucket privado `ticket-adjuntos` en Supabase Storage (5MB max, sin acceso
+  publico — descarga solo por URLs firmadas de 1h).
+- Tabla `ticket_adjuntos` — SQL en `backend/supabase/create_ticket_adjuntos.sql`
+  (correr en Supabase SQL Editor una sola vez).
+- `POST /api/tickets/:id/adjuntos` usa multer en memoria (archivo nunca toca
+  disco) + `ticketConPermiso`. Crea comentario + adjunto + notificacion.
+- `GET /api/tickets/:id/comentarios` devuelve `adjunto` con `url` firmada.
+- Frontend: clip en el form de comentarios (`comentarios.js`), chips/preview
+  de imagen (`comentarios.css`).

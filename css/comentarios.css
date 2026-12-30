@@ -113,3 +113,82 @@
 }
 
 .tc-send:disabled { background: #90caf9; cursor: default; }
+
+/* Adjuntos */
+.tc-clip {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    color: #555;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.tc-clip:hover {
+    border-color: #1976d2;
+    color: #1976d2;
+}
+
+.tc-archivo-sel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    background: #e3f2fd;
+    border: 1px solid #bbdefb;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #1565c0;
+}
+
+.tc-archivo-nombre {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tc-archivo-quitar {
+    background: none;
+    border: none;
+    color: #1565c0;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0 4px;
+}
+
+.tc-adjunto {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #1976d2;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.tc-adjunto-file {
+    padding: 5px 10px;
+    background: #e3f2fd;
+    border: 1px solid #bbdefb;
+    border-radius: 6px;
+}
+
+.tc-adjunto-file:hover { background: #bbdefb; }
+
+.tc-adjunto-img {
+    display: block;
+    max-width: 220px;
+    max-height: 160px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.tc-adjunto-nombre {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: #888;
+}

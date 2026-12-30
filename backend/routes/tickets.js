@@ -3,6 +3,36 @@ const router = express.Router();
 const supabase = require('../config/supabase');
 const { requireRole } = require('../middleware/auth');
 const { enviarEmailTicketAsignado, enviarEmailTicketActualizado } = require('../services/emailService');
+const multer = require('multer');
+
+// Adjuntos: en memoria, máx 5MB, solo tipos seguros.
+// El archivo nunca toca disco — se sube directo al bucket privado.
+const uploadAdjunto = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        const permitidos = [
+            'image/png', 'image/jpeg', 'image/gif', 'image/webp',
+            'application/pdf', 'text/plain',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ];
+        cb(null, permitidos.includes(file.mimetype));
+    }
+});
+
+// Envuelve multer para responder JSON limpio ante error de tamaño/tipo
+function subirAdjunto(req, res, next) {
+    uploadAdjunto.single('archivo')(req, res, (err) => {
+        if (err) {
+            const msg = err.code === 'LIMIT_FILE_SIZE'
+                ? 'El archivo supera el máximo de 5MB'
+                : 'Tipo de archivo no permitido (imágenes, PDF, txt, doc/docx)';
+            return res.status(400).json({ error: msg });
+        }
+        next();
+    });
+}
 
 // Obtener todos los tickets (solo admin)
 router.get('/', requireRole('admin'), async (req, res) => {
@@ -248,14 +278,40 @@ router.get('/:id/comentarios', async (req, res) => {
             return res.status(500).json({ error: 'Error al obtener comentarios' });
         }
 
-        res.json(comentarios.map(c => ({
-            id: c.id,
-            mensaje: c.mensaje,
-            fecha_creacion: c.fecha_creacion,
-            usuario_id: c.usuario_id,
-            autor_nombre: c.usuarios ? `${c.usuarios.nombre} ${c.usuarios.apellido || ''}`.trim() : 'Usuario',
-            autor_rol: c.usuarios ? c.usuarios.rol : 'usuario'
-        })));
+        // Adjuntos ligados a los comentarios, con URL firmada (1h)
+        const ids = comentarios.map(c => c.id);
+        const { data: adjuntos } = ids.length ? await supabase
+            .from('ticket_adjuntos')
+            .select('id, comentario_id, nombre_archivo, ruta_storage, mime_type, tamano')
+            .in('comentario_id', ids) : { data: [] };
+
+        const firmas = {};
+        if (adjuntos && adjuntos.length) {
+            const { data: signed } = await supabase.storage
+                .from('ticket-adjuntos')
+                .createSignedUrls(adjuntos.map(a => a.ruta_storage), 3600);
+            if (signed) {
+                signed.forEach((s, i) => { firmas[adjuntos[i].ruta_storage] = s.signedUrl; });
+            }
+        }
+
+        res.json(comentarios.map(c => {
+            const adj = (adjuntos || []).find(a => a.comentario_id === c.id);
+            return {
+                id: c.id,
+                mensaje: c.mensaje,
+                fecha_creacion: c.fecha_creacion,
+                usuario_id: c.usuario_id,
+                autor_nombre: c.usuarios ? `${c.usuarios.nombre} ${c.usuarios.apellido || ''}`.trim() : 'Usuario',
+                autor_rol: c.usuarios ? c.usuarios.rol : 'usuario',
+                adjunto: adj ? {
+                    nombre: adj.nombre_archivo,
+                    mime: adj.mime_type,
+                    tamano: adj.tamano,
+                    url: firmas[adj.ruta_storage] || null
+                } : null
+            };
+        }));
 
     } catch (error) {
         console.error('Error en GET comentarios:', error);
@@ -319,6 +375,111 @@ router.post('/:id/comentarios', async (req, res) => {
 
     } catch (error) {
         console.error('Error en POST comentarios:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+// Subir adjunto a un ticket (queda ligado a un comentario en el hilo)
+// multipart/form-data: archivo (req.file) + mensaje opcional
+router.post('/:id/adjuntos', subirAdjunto, async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'Archivo requerido o tipo no permitido (imágenes, PDF, txt, doc/docx; máx 5MB)' });
+        }
+
+        const ticket = await ticketConPermiso(req, res, req.params.id);
+        if (!ticket) return;
+
+        const mensaje = (req.body.mensaje || '').trim();
+        const nombreSeguro = req.file.originalname.replace(/[^\w.\- ]/g, '_').slice(-100);
+        const ruta = `ticket-${ticket.id}/${Date.now()}-${nombreSeguro}`;
+
+        // 1. Subir al bucket privado
+        const { error: upError } = await supabase.storage
+            .from('ticket-adjuntos')
+            .upload(ruta, req.file.buffer, { contentType: req.file.mimetype });
+
+        if (upError) {
+            console.error('Error al subir adjunto a storage:', upError);
+            return res.status(500).json({ error: 'Error al subir el archivo' });
+        }
+
+        // 2. Crear el comentario ligado al adjunto
+        const { data: comentario, error: cError } = await supabase
+            .from('ticket_comentarios')
+            .insert({
+                ticket_id: ticket.id,
+                usuario_id: req.user.id,
+                mensaje: mensaje || `Adjuntó un archivo: ${req.file.originalname}`
+            })
+            .select('id, mensaje, fecha_creacion, usuario_id')
+            .single();
+
+        if (cError) {
+            console.error('Error al crear comentario del adjunto:', cError);
+            await supabase.storage.from('ticket-adjuntos').remove([ruta]);
+            return res.status(500).json({ error: 'Error al registrar el adjunto' });
+        }
+
+        // 3. Registrar el adjunto en la tabla
+        const { data: adjunto, error: aError } = await supabase
+            .from('ticket_adjuntos')
+            .insert({
+                ticket_id: ticket.id,
+                usuario_id: req.user.id,
+                comentario_id: comentario.id,
+                nombre_archivo: req.file.originalname,
+                ruta_storage: ruta,
+                mime_type: req.file.mimetype,
+                tamano: req.file.size
+            })
+            .select('id, nombre_archivo, mime_type, tamano')
+            .single();
+
+        if (aError) {
+            console.error('Error al registrar adjunto:', aError);
+            return res.status(500).json({ error: 'Error al registrar el adjunto' });
+        }
+
+        // 4. Notificar a la otra parte (mismo criterio que comentarios)
+        const destinatarios = new Set();
+        if (req.user.id !== ticket.usuario_id) destinatarios.add(ticket.usuario_id);
+        if (ticket.tecnico_id && req.user.id !== ticket.tecnico_id) destinatarios.add(ticket.tecnico_id);
+
+        const preview = mensaje || `Adjuntó el archivo ${req.file.originalname}`;
+        for (const dest of destinatarios) {
+            const { error: notifError } = await supabase
+                .from('notificaciones')
+                .insert({
+                    usuario_id: dest,
+                    tipo: 'ticket_comentario',
+                    titulo: `Nuevo comentario en Ticket #${ticket.id}`,
+                    mensaje: `${req.user.nombre}: ${preview.slice(0, 100)}`,
+                    ticket_id: ticket.id,
+                    leida: false
+                });
+            if (notifError) console.error('Error al notificar adjunto:', notifError);
+        }
+
+        // URL firmada para que el autor la vea de inmediato
+        const { data: signed } = await supabase.storage
+            .from('ticket-adjuntos')
+            .createSignedUrl(ruta, 3600);
+
+        res.status(201).json({
+            ...comentario,
+            autor_nombre: req.user.nombre,
+            autor_rol: req.user.rol,
+            adjunto: {
+                nombre: adjunto.nombre_archivo,
+                mime: adjunto.mime_type,
+                tamano: adjunto.tamano,
+                url: signed ? signed.signedUrl : null
+            }
+        });
+
+    } catch (error) {
+        console.error('Error en POST adjuntos:', error);
         res.status(500).json({ error: 'Error interno del servidor' });
     }
 });
