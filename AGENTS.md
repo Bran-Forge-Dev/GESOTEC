@@ -49,3 +49,12 @@
   estaticos, si no los clientes pueden servir versiones viejas.
 - Iconos generados en images/ (icon-192, icon-512, apple-touch-icon) desde
   icon_gesotec.png con fondo #1976d2.
+
+## Comentarios en tickets
+
+- Tabla `ticket_comentarios` — SQL en `backend/supabase/create_ticket_comentarios.sql`
+  (correr en Supabase SQL Editor una sola vez).
+- `GET/POST /api/tickets/:id/comentarios` reusan los permisos de `GET /:id`
+  (helper `ticketConPermiso`). Al comentar se notifica in-app a la otra parte.
+- Frontend: `js/comentarios.js` (`TicketComments.appendTo(container, ticketId)`)
+  + `css/comentarios.css` (clases `tc-`), insertado en los 7 modales de detalle.
