@@ -1,7 +1,7 @@
 /* TARJETA DE INFORMACIÓN SUPERIOR */
 .user-info-card {
     background: white;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 10px;
     padding: 25px;
     margin-bottom: 40px;
@@ -31,7 +31,7 @@
 }
 
 .data-display-box {
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     padding: 15px 30px;
     border-radius: 10px;
     flex: 1;
@@ -47,7 +47,7 @@
 
 .panel-box {
     background: white;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 10px;
     padding: 30px;
 }
@@ -62,7 +62,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 15px;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 10px;
     margin-bottom: 15px;
 }

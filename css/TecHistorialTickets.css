@@ -35,7 +35,7 @@
 
 .filter-item select {
     padding: 8px;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 4px;
     background: #fff;
     outline: none;
@@ -96,7 +96,7 @@
 
 .btn-pag {
     background-color: #e0e0e0;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     padding: 6px 20px;
     border-radius: 4px;
     cursor: pointer;

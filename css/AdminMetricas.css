@@ -1,7 +1,7 @@
 /* CONTENEDOR PRINCIPAL */
 .metrics-main-container {
     background: white;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 12px;
     padding: 30px;
     min-height: 80vh;
@@ -34,7 +34,7 @@
 }
 
 .info-details-box {
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 8px;
     padding: 15px 25px;
     margin-left: 10px;
@@ -79,7 +79,7 @@
 
 .filter-group select {
     padding: 8px 12px;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 4px;
     font-size: 14px;
     background: white;
@@ -115,7 +115,7 @@
 
 .kpi-card {
     background: white;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 10px;
     padding: 20px;
     display: flex;
@@ -165,7 +165,7 @@
 
 .metrics-section {
     background: white;
-    border: 1px solid #999;
+    border: 1px solid #e0e0e0;
     border-radius: 10px;
     padding: 20px;
 }
@@ -207,7 +207,7 @@
     padding: 10px;
     text-align: left;
     font-weight: bold;
-    border-bottom: 2px solid #999;
+    border-bottom: 2px solid #e0e0e0;
 }
 
 .metrics-table td {

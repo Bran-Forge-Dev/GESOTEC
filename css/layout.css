@@ -135,3 +135,10 @@ body {
     padding: 40px;
     overflow-y: auto;
 }
+/* Sombra sutil para contenedores tipo tarjeta (reemplaza el borde grueso) */
+.user-info-card, .admin-info-section, .admin-main-container,
+.panel-box, .admin-card, .info-card, .stat-box,
+.form-container-white, .kanban-column, .table-container,
+.recent-requests-box {
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+}
