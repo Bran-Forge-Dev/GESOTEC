@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Event listener para guardar el cambio de estado
-    guardarEstadoBtn.addEventListener('click', () => {
+    guardarEstadoBtn.addEventListener('click', async () => {
         const nuevoEstado = modalNuevoEstado.value;
         
         if (!nuevoEstado) {
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const confirmar = confirm(`¿Estás seguro de cambiar el estado del ticket #${currentTicketId} a "${nuevoEstado}"?`);
+        const confirmar = await Toast.confirm(`¿Estás seguro de cambiar el estado del ticket #${currentTicketId} a "${nuevoEstado}"?`);
         if (confirmar) {
             actualizarEstadoTicket(currentTicketId, nuevoEstado);
         }
@@ -258,9 +258,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Manejo del cierre de sesión
     if (logoutBtn) {
-        logoutBtn.addEventListener('click', (e) => {
+        logoutBtn.addEventListener('click', async (e) => {
             e.preventDefault();
-            const confirmar = confirm("¿Estás seguro de que deseas cerrar sesión?");
+            const confirmar = await Toast.confirm("¿Estás seguro de que deseas cerrar sesión?");
             if (confirmar) {
                 localStorage.removeItem('gesotec_user');
                 localStorage.removeItem('gesotec_token');

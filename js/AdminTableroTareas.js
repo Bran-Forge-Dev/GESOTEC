@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnEliminarTarea.addEventListener('click', async () => {
         if (!currentTareaId) return;
 
-        if (!confirm('¿Estás seguro de eliminar esta tarea?')) return;
+        if (!(await Toast.confirm('¿Estás seguro de eliminar esta tarea?'))) return;
 
         try {
             const response = await fetch(`${API_URL}/tareas/${currentTareaId}`, {

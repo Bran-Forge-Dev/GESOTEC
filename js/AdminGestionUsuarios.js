@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const email = boton.getAttribute('data-email');
                 const nombre = fila.cells[0].innerText;
 
-                if (confirm(`¿Estás seguro de que deseas eliminar a ${nombre}?`)) {
+                if (await Toast.confirm(`¿Estás seguro de que deseas eliminar a ${nombre}?`)) {
                     try {
                         const response = await fetch(`${API_URL}/users/${userId}`, {
                             method: 'DELETE'

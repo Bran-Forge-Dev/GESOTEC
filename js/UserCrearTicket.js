@@ -116,8 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Función para seleccionar una sugerencia
-    window.marcarResuelto = function(tituloSolucion) {
-        if (confirm(`¿La solución "${tituloSolucion}" resolvió tu problema?`)) {
+    window.marcarResuelto = async function(tituloSolucion) {
+        if (await Toast.confirm(`¿La solución "${tituloSolucion}" resolvió tu problema?`)) {
             alert('¡Excelente! No es necesario crear el ticket. Redirigiendo al panel de control...');
             window.location.href = "UserPerfil.html";
         }

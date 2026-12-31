@@ -95,9 +95,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 9. Manejo del cierre de sesión
     if (logoutBtn) {
-        logoutBtn.addEventListener('click', (e) => {
+        logoutBtn.addEventListener('click', async (e) => {
             e.preventDefault();
-            const confirmar = confirm("¿Estás seguro de que deseas cerrar sesión?");
+            const confirmar = await Toast.confirm("¿Estás seguro de que deseas cerrar sesión?");
             if (confirmar) {
                 localStorage.removeItem('gesotec_user');
                 localStorage.removeItem('gesotec_token');

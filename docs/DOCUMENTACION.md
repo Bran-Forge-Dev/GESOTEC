@@ -363,5 +363,4 @@ SVG, menú de usuario con "Cambiar Contraseña" (inyectado por
 - Sin notificaciones push (solo in-app + email). El admin no tiene campana
   en su dashboard (gestiona desde las pantallas de tickets).
 - Los adjuntos se limitan a 5MB y tipos seguros (decisión de free tier).
-- `alert()`/`confirm()` nativos en lugar de toasts (funcional, mejorable).
 - Los tokens JWT no se revocan individualmente antes de expirar.

@@ -70,3 +70,12 @@
 - `GET /api/tickets/:id/comentarios` devuelve `adjunto` con `url` firmada.
 - Frontend: clip en el form de comentarios (`comentarios.js`), chips/preview
   de imagen (`comentarios.css`).
+
+## Toasts y confirmaciones
+
+- `js/toast.js` + `css/toast.css` (clases `tp-`) en las 23 paginas.
+- `Toast.show(msg, tipo, ms)` para notificaciones; `Toast.confirm(msg)` es
+  Promise<boolean> con modal propio (usar con await).
+- IMPORTANTE: `toast.js` sobreescribe `window.alert` -> todo alert() viejo
+  ya sale como toast con tipo detectado por keywords. Cargar toast.js ANTES
+  que los demas scripts de la pagina.

@@ -1,0 +1,124 @@
+/* Toasts y confirmaciones (js/toast.js). Prefijo tp- para no colisionar. */
+
+.tp-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(360px, calc(100vw - 48px));
+    pointer-events: none;
+}
+
+.tp-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(16, 24, 40, .18);
+    border-left: 4px solid #1976d2;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.4;
+    animation: tp-in .25s ease-out;
+}
+
+.tp-toast.tp-out {
+    animation: tp-out .25s ease-in forwards;
+}
+
+.tp-toast-success { border-left-color: #2e7d32; }
+.tp-toast-error { border-left-color: #d32f2f; }
+.tp-toast-info { border-left-color: #1976d2; }
+
+.tp-icon { flex-shrink: 0; font-size: 16px; }
+.tp-msg { flex: 1; }
+
+.tp-close {
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 2px;
+    flex-shrink: 0;
+}
+
+.tp-close:hover { color: #333; }
+
+@keyframes tp-in {
+    from { transform: translateX(30px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes tp-out {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(30px); opacity: 0; }
+}
+
+/* Modal de confirmación */
+.tp-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+    z-index: 99998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: tp-fade .15s ease-out;
+}
+
+@keyframes tp-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.tp-modal {
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px 24px;
+    width: min(380px, calc(100vw - 48px));
+    box-shadow: 0 8px 30px rgba(16, 24, 40, .25);
+}
+
+.tp-modal-msg {
+    font-size: 15px;
+    color: #333;
+    line-height: 1.5;
+    margin: 0 0 18px;
+}
+
+.tp-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.tp-btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    transition: background .2s;
+}
+
+.tp-btn-cancel {
+    background: #e0e0e0;
+    color: #555;
+}
+
+.tp-btn-cancel:hover { background: #d0d0d0; }
+
+.tp-btn-ok {
+    background: #1976d2;
+    color: #fff;
+}
+
+.tp-btn-ok:hover { background: #1565c0; }

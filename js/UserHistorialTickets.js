@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Cerrar ticket: el dueño confirma que el problema quedó resuelto
     document.getElementById('btnCerrarTicket').addEventListener('click', async () => {
-        const confirmar = confirm('¿Confirmas que el problema fue resuelto? El ticket quedará cerrado definitivamente.');
+        const confirmar = await Toast.confirm('¿Confirmas que el problema fue resuelto? El ticket quedará cerrado definitivamente.');
         if (!confirmar) return;
 
         try {
