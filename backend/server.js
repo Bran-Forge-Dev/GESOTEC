@@ -61,6 +61,57 @@ app.get('/api/health', async (req, res) => {
     res.json({ status: 'ok', message: 'GESOTEC Backend funcionando' });
 });
 
+// Status público para monitores externos (widget DeskBox, uptime checks).
+// Solo conteos agregados — nada de datos sensibles ni por usuario.
+app.get('/api/status', async (req, res) => {
+    const t0 = Date.now();
+    const contar = (filtro) => {
+        let q = supabase.from('tickets').select('id', { count: 'exact', head: true });
+        if (filtro.estado) q = q.eq('estado', filtro.estado);
+        if (filtro.sinTecnico) q = q.is('tecnico_id', null);
+        if (filtro.prioridad) q = q.eq('prioridad', filtro.prioridad);
+        return q;
+    };
+
+    try {
+        const [usuarios, tecnicos, abiertos, enProceso, resueltos, cerrados, sinAsignar, ultimo] = await Promise.all([
+            supabase.from('usuarios').select('id', { count: 'exact', head: true }).eq('activo', true),
+            supabase.from('usuarios').select('id', { count: 'exact', head: true }).eq('rol', 'tecnico').eq('activo', true),
+            contar({ estado: 'Abierto' }),
+            contar({ estado: 'En Proceso' }),
+            contar({ estado: 'Resuelto' }),
+            contar({ estado: 'Cerrado' }),
+            contar({ sinTecnico: true }).neq('estado', 'Cerrado'),
+            supabase.from('tickets').select('fecha_creacion').order('fecha_creacion', { ascending: false }).limit(1)
+        ]);
+
+        res.json({
+            ok: true,
+            time: new Date().toISOString(),
+            response_ms: Date.now() - t0,
+            db: 'up',
+            usuarios_total: usuarios.count ?? 0,
+            tecnicos_activos: tecnicos.count ?? 0,
+            ultimo_ticket_at: ultimo.data?.[0]?.fecha_creacion ?? null,
+            tickets: {
+                abiertos: abiertos.count ?? 0,
+                en_proceso: enProceso.count ?? 0,
+                resueltos: resueltos.count ?? 0,
+                cerrados: cerrados.count ?? 0,
+                sin_asignar: sinAsignar.count ?? 0
+            }
+        });
+    } catch (error) {
+        console.error('Error en /api/status:', error);
+        res.status(503).json({
+            ok: false,
+            time: new Date().toISOString(),
+            response_ms: Date.now() - t0,
+            db: 'down'
+        });
+    }
+});
+
 // Servir index.html para la ruta raíz
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '../index.html'));
